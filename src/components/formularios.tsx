@@ -1,7 +1,7 @@
 // Formularios en hoja inferior para crear o editar cada cosa. Se usan desde las pantallas y desde el botón +.
 import { useEffect, useState, type FormEvent } from 'react';
 import { Bell, Book, Brain, CalendarDays, Check, Droplet, Dumbbell, GraduationCap, Heart, ListChecks, Moon, PiggyBank, Plus, Smartphone, Star, X } from 'lucide-react';
-import { Campo, Hoja, SelectorColor } from './ui';
+import { COLORES, Campo, Hoja, SelectorColor } from './ui';
 import { actualizar, avisarCambio, crear, useTabla } from '../lib/datos';
 import { supabase } from '../lib/supabase';
 import { DIAS_LETRA, hoyIso, iso, inicioMes, minutos } from '../lib/fechas';
@@ -501,13 +501,14 @@ export function FormCuenta({ abierta, cerrar, editar }: { abierta: boolean; cerr
 
 // ───────────── Categoría ─────────────
 export function FormCategoria({ abierta, cerrar, categoria }: { abierta: boolean; cerrar: () => void; categoria?: Categoria | null }) {
+  const { filas: todas } = useTabla<Categoria>('categorias');
   const [nombre, setNombre] = useState('');
   const [tipo, setTipo] = useState<TipoMov>('gasto');
   const [color, setColor] = useState('#8b5cf6');
   const { guardando, enviar } = useEnviar(cerrar);
   useEffect(() => {
-    if (abierta) { setNombre(categoria?.nombre ?? ''); setTipo(categoria?.tipo ?? 'gasto'); setColor(categoria?.color ?? '#8b5cf6'); }
-  }, [abierta, categoria]);
+    if (abierta) { const usados = new Set(todas.map((c) => c.color.toLowerCase())); setNombre(categoria?.nombre ?? ''); setTipo(categoria?.tipo ?? 'gasto'); setColor(categoria?.color ?? COLORES.find((c) => !usados.has(c)) ?? '#8b5cf6'); }
+  }, [abierta, categoria]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Hoja abierta={abierta} cerrar={cerrar} titulo={categoria ? 'Editar categoría' : 'Nueva categoría'}>
       <form className="space-y-4" onSubmit={enviar(() => categoria
@@ -515,7 +516,9 @@ export function FormCategoria({ abierta, cerrar, categoria }: { abierta: boolean
         : crear<Categoria>('categorias', { nombre: nombre.trim(), tipo, color, protegida: false }))}>
         <Campo etiqueta="Nombre"><input className="input" required autoFocus placeholder="Ej: Lavandería" value={nombre} onChange={(e) => setNombre(e.target.value)} /></Campo>
         <Campo etiqueta="Tipo"><Opciones valor={tipo} cambiar={setTipo} opciones={[{ v: 'gasto', t: 'Gasto' }, { v: 'ingreso', t: 'Ingreso' }]} /></Campo>
-        <Campo etiqueta="Color"><SelectorColor valor={color} cambiar={setColor} /></Campo>
+        <Campo etiqueta="Color" ayuda="El puntico blanco indica que otra categoría ya usa ese color. Con + eliges cualquier otro.">
+          <SelectorColor valor={color} cambiar={setColor} usados={todas.filter((c) => c.id !== categoria?.id).map((c) => c.color)} />
+        </Campo>
         <Botones cerrar={cerrar} guardando={guardando} texto={categoria ? 'Guardar' : 'Crear'} />
       </form>
     </Hoja>

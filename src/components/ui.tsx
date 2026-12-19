@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Loader2, X, type LucideIcon } from 'lucide-react';
 
 export function Encabezado({ icono: Icono, titulo, sub, accion }: { icono?: LucideIcon; titulo: ReactNode; sub?: ReactNode; accion?: ReactNode }) {
@@ -46,7 +47,8 @@ export function Hoja({ abierta, cerrar, titulo, sub, children }: { abierta: bool
     return () => { window.removeEventListener('keydown', f); document.body.style.overflow = ''; };
   }, [abierta, cerrar]);
   if (!abierta) return null;
-  return (
+  // Se dibuja directo en <body> para que ninguna tarjeta (con desenfoque) la recorte.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-[#020617]/70 backdrop-blur-sm" onClick={cerrar} />
       <div className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-borde bg-tarjeta p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl animate-subir sm:rounded-[28px]">
@@ -56,7 +58,8 @@ export function Hoja({ abierta, cerrar, titulo, sub, children }: { abierta: bool
         {sub && <p className="mt-1 text-center text-suave">{sub}</p>}
         <div className="mt-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -148,15 +151,30 @@ export function Punto({ color }: { color: string }) {
   return <span className="inline-block h-3 w-3 shrink-0 rounded-full" style={{ background: color }} />;
 }
 
-export const COLORES = ['#2dd4bf', '#8b5cf6', '#3b82f6', '#10b981', '#14b8a6', '#f59e0b', '#f97316', '#ef4444', '#ec4899', '#6b7280'];
+// 24 colores bien distintos entre sí, para que cada categoría tenga el suyo.
+export const COLORES = [
+  '#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16', '#22c55e', '#10b981', '#14b8a6',
+  '#2dd4bf', '#06b6d4', '#0ea5e9', '#3b82f6', '#6366f1', '#8b5cf6', '#a855f7', '#d946ef',
+  '#ec4899', '#f43f5e', '#b45309', '#78716c', '#64748b', '#0f766e', '#1e40af', '#9d174d',
+];
 
-export function SelectorColor({ valor, cambiar }: { valor: string; cambiar: (c: string) => void }) {
+/** Selector de color. `usados` marca con un punto los colores que ya tienen otras cosas. */
+export function SelectorColor({ valor, cambiar, usados = [] }: { valor: string; cambiar: (c: string) => void; usados?: string[] }) {
+  const usado = new Set(usados.map((c) => c.toLowerCase()));
+  const propio = !COLORES.includes(valor.toLowerCase());
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="grid grid-cols-8 gap-2">
       {COLORES.map((c) => (
         <button key={c} type="button" onClick={() => cambiar(c)} aria-label={`Color ${c}`}
-          className={`h-8 w-8 rounded-full transition ${valor === c ? 'ring-2 ring-texto ring-offset-2 ring-offset-tarjeta' : ''}`} style={{ background: c }} />
+          className={`relative aspect-square rounded-full transition hover:scale-110 ${valor.toLowerCase() === c ? 'ring-2 ring-texto ring-offset-2 ring-offset-tarjeta' : ''}`} style={{ background: c }}>
+          {usado.has(c) && valor.toLowerCase() !== c && <span className="absolute inset-0 m-auto h-1.5 w-1.5 rounded-full bg-white/80" />}
+        </button>
       ))}
+      <label className={`relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded-full border-2 border-dashed border-borde text-suave ${propio ? 'ring-2 ring-texto ring-offset-2 ring-offset-tarjeta' : ''}`}
+        style={propio ? { background: valor } : undefined} title="Elegir otro color">
+        {!propio && <span className="text-lg leading-none">+</span>}
+        <input type="color" value={valor} onChange={(e) => cambiar(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Elegir otro color" />
+      </label>
     </div>
   );
 }
