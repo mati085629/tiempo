@@ -50,7 +50,7 @@ export default function Revision() {
         </div>
       </div>
       <Tarjeta>
-        <div className="flex items-center gap-2 text-morado-400"><BookOpen className="h-5 w-5" /><span className="text-texto">Universidad</span></div>
+        <div className="flex items-center gap-2 text-acento-400"><BookOpen className="h-5 w-5" /><span className="text-texto">Universidad</span></div>
         <div className="mt-2 text-2xl font-bold">{uni.filter((x) => x.estado === 'hecha').length} de {uni.length} tareas</div>
         <div className="text-suave">{uni.length ? `${uni.filter((x) => x.estado !== 'hecha').length} pendientes` : 'Sin entregas esta semana'}</div>
       </Tarjeta>
@@ -66,7 +66,7 @@ export default function Revision() {
       </Tarjeta>
       <Tarjeta>
         <div className="mb-3 flex items-center gap-2 text-amber-400"><Lightbulb className="h-5 w-5" /><span className="text-lg font-semibold text-texto">Para la próxima semana</span></div>
-        <ul className="space-y-2 text-[15px]">{ideas.map((i) => <li key={i} className="flex gap-2"><span className="text-morado-400">•</span>{i}</li>)}</ul>
+        <ul className="space-y-2 text-[15px]">{ideas.map((i) => <li key={i} className="flex gap-2"><span className="text-acento-400">•</span>{i}</li>)}</ul>
       </Tarjeta>
     </div>
   );

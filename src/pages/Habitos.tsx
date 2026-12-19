@@ -52,14 +52,14 @@ export default function Habitos() {
           return (
             <button key={iso(d)} onClick={() => setDia(iso(d))} className="flex flex-col items-center gap-2">
               <span className="text-sm text-suave">{DIAS_LETRA[d.getDay()]}</span>
-              <span className={`grid h-11 w-11 place-items-center rounded-full text-lg font-semibold ${sel ? 'bg-morado-500 text-white ring-4 ring-morado-500/30' : 'bg-tarjeta2'}`}>{d.getDate()}</span>
+              <span className={`grid h-11 w-11 place-items-center rounded-full text-lg font-semibold ${sel ? 'bg-acento-500 text-sobre ring-4 ring-acento-500/30' : 'bg-tarjeta2'}`}>{d.getDate()}</span>
             </button>
           );
         })}
       </div>
       <Tarjeta className="mb-4 !py-4">
         <div className="mb-3 flex justify-between"><span className="text-lg font-medium">{dia === iso(hoy) ? 'Hoy' : DIAS_CORTOS[fecha.getDay()] + ' ' + fecha.getDate()}</span><span className="text-suave">{hechosDia} de {delDia.length} completados</span></div>
-        <Barra valor={delDia.length ? (hechosDia / delDia.length) * 100 : 0} color="bg-morado-500" />
+        <Barra valor={delDia.length ? (hechosDia / delDia.length) * 100 : 0} color="bg-acento-500" />
       </Tarjeta>
       <div className="mb-4"><Chips valor={filtro} cambiar={setFiltro} opciones={[{ v: 'activos', t: 'Activos' }, { v: 'pausados', t: 'Pausados' }, { v: 'todos', t: 'Todos' }]} /></div>
 

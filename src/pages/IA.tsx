@@ -65,7 +65,7 @@ export default function IA() {
   return (
     <div className="flex min-h-[calc(100dvh-14rem)] flex-col">
       <div className="mb-4 flex items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-morado-500 text-white"><Sparkles className="h-6 w-6" /></span>
+        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-acento-500 text-sobre"><Sparkles className="h-6 w-6" /></span>
         <div className="flex-1"><h1 className="text-xl font-bold">Asistente IA</h1><p className="text-sm text-suave">Organiza tu horario, tareas y recordatorios, solo pídelo</p></div>
         {filas.length > 0 && <button onClick={limpiar} className="btn-icono" aria-label="Borrar conversación"><Trash2 className="h-5 w-5" /></button>}
       </div>
@@ -75,14 +75,14 @@ export default function IA() {
           <div className="card p-5 text-suave">Pregúntame por tu día, tu presupuesto o pídeme que cree clases, tareas, recordatorios o gastos.</div>
         )}
         {filas.map((m) => (
-          <div key={m.id} className={m.rol === 'usuario' ? 'ml-10 rounded-2xl rounded-br-md bg-morado-500 px-4 py-3 text-white' : 'card mr-4 px-4 py-3'}>
+          <div key={m.id} className={m.rol === 'usuario' ? 'ml-10 rounded-2xl rounded-br-md bg-acento-500 px-4 py-3 text-sobre' : 'card mr-4 px-4 py-3'}>
             {m.rol === 'usuario' ? m.contenido : <Texto t={m.contenido} />}
           </div>
         ))}
-        {pendiente && <div className="ml-10 rounded-2xl rounded-br-md bg-morado-500 px-4 py-3 text-white">{pendiente}</div>}
+        {pendiente && <div className="ml-10 rounded-2xl rounded-br-md bg-acento-500 px-4 py-3 text-sobre">{pendiente}</div>}
         {pensando && <div className="flex items-center gap-2 text-suave"><Loader2 className="h-4 w-4 animate-spin" />Pensando…</div>}
         {acciones.length > 0 && (
-          <div className="card border-morado-500/60 p-4">
+          <div className="card border-acento-500/60 p-4">
             <div className="mb-2 font-semibold">¿Lo hago?</div>
             <ul className="mb-3 space-y-1 text-[15px] text-suave">{acciones.map((a, i) => <li key={i}>• {describir(a)}</li>)}</ul>
             <div className="flex gap-2">
@@ -100,7 +100,7 @@ export default function IA() {
       </div>
       <form onSubmit={(e: FormEvent) => { e.preventDefault(); enviar(texto); }} className="flex gap-2">
         <input className="input !rounded-full !py-3 text-[16px]" placeholder="Dime qué agregar o pregúntame" value={texto} onChange={(e) => setTexto(e.target.value)} />
-        <button disabled={pensando} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-morado-500 text-white disabled:opacity-50"><Send className="h-5 w-5" /></button>
+        <button disabled={pensando} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-acento-500 text-sobre disabled:opacity-50"><Send className="h-5 w-5" /></button>
       </form>
     </div>
   );

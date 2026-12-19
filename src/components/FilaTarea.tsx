@@ -25,7 +25,7 @@ export function FilaTarea({ t, abrir }: { t: Tarea; abrir?: (t: Tarea) => void }
           {t.fecha && <span className={vencida ? 'text-red-400' : ''}>{t.fecha === hoyIso() ? 'Hoy' : fechaCorta(t.fecha)}{t.hora ? ` · ${hora(t.hora)}` : ''}</span>}
           {t.recurrente && <Repeat className="h-3.5 w-3.5" />}
           {subs.length > 0 && <span>{subs.filter((s) => s.hecha).length}/{subs.length} subtareas</span>}
-          {t.universidad && <span className="text-morado-400">Universidad</span>}
+          {t.universidad && <span className="text-acento-400">Universidad</span>}
         </div>
       </button>
       <button onClick={quitar} className="btn-icono" aria-label="Borrar"><Trash2 className="h-4 w-4" /></button>

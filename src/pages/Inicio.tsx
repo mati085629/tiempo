@@ -90,23 +90,23 @@ export default function Inicio() {
   return (
     <div className="space-y-4">
       <div className="animate-entrar">
-        <div className="etiqueta !text-morado-400">{fechaLarga(ahora).toUpperCase()}</div>
+        <div className="etiqueta !text-acento-400">{fechaLarga(ahora).toUpperCase()}</div>
         <h1 className="mt-2 text-[30px] font-bold leading-tight">{saludo(ahora)}, {primerNombre}</h1>
         <p className="mt-1 text-[17px] text-suave">Estas son las cosas que merecen tu atención hoy.</p>
         <Link to="/revision" className="btn-secundario mt-4"><span>Resumen semanal</span><ArrowUpRight className="h-4 w-4" /></Link>
       </div>
 
-      <section className="rounded-3xl border border-morado-500/40 bg-gradient-to-b from-morado-500/15 to-tarjeta p-5">
+      <section className="rounded-3xl border border-acento-500/40 bg-gradient-to-b from-acento-500/15 to-tarjeta p-5">
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-morado-500 text-white"><Sparkles className="h-5 w-5" /></span>
-          <span className="etiqueta flex-1 !text-morado-300">Tiempo Intelligence</span>
-          <span className="rounded-full border border-morado-500/50 px-2.5 py-1 text-xs text-morado-300">Resumen local</span>
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-acento-500 text-sobre"><Sparkles className="h-5 w-5" /></span>
+          <span className="etiqueta flex-1 !text-acento-300">Tiempo Intelligence</span>
+          <span className="rounded-full border border-acento-500/50 px-2.5 py-1 text-xs text-acento-300">Resumen local</span>
         </div>
         <h2 className="mt-4 text-xl font-bold">{titular}</h2>
         <p className="mt-1 text-[17px] text-suave">{detalle}</p>
         <div className="mt-4 flex items-center justify-between rounded-xl border border-borde bg-fondo/40 px-4 py-3">
           <span className="flex items-center gap-2 text-suave"><Flame className="h-4 w-4 text-orange-400" />{habHechos} de {habHoy.length} hábitos hoy</span>
-          <Link to="/habitos" className="flex items-center gap-1 font-medium text-morado-400">Marcar <ArrowRight className="h-4 w-4" /></Link>
+          <Link to="/habitos" className="flex items-center gap-1 font-medium text-acento-400">Marcar <ArrowRight className="h-4 w-4" /></Link>
         </div>
         <div className="mt-4 flex gap-3">
           <button onClick={() => nav('/ia')} className="btn-primario flex-1 py-3">Organizar mi día <ArrowRight className="h-4 w-4" /></button>
@@ -127,7 +127,7 @@ export default function Inicio() {
           <div className="relative grid h-32 w-32 shrink-0 place-items-center">
             <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
               <circle cx="50" cy="50" r="44" fill="none" stroke="rgb(var(--tarjeta2))" strokeWidth="8" />
-              <circle cx="50" cy="50" r="44" fill="none" stroke="#8b5cf6" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(puntaje / 100) * 276.5} 276.5`} />
+              <circle cx="50" cy="50" r="44" fill="none" stroke="#2dd4bf" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(puntaje / 100) * 276.5} 276.5`} />
             </svg>
             <div className="text-center"><div className="font-titulo text-4xl font-bold">{puntaje}</div><div className="text-xs text-suave">DE 100</div></div>
           </div>
@@ -135,7 +135,7 @@ export default function Inicio() {
             {[{ t: 'Tareas', a: deHoy.filter((t) => t.estado === 'hecha').length, b: deHoy.length }, { t: 'Hábitos', a: habHechos, b: habHoy.length }, { t: 'Mercado', a: merComprado, b: mercado.length }].map((x) => (
               <div key={x.t}>
                 <div className="mb-1 flex justify-between text-[15px]"><span className="text-suave">{x.t}</span><span className="font-semibold">{x.a}/{x.b}</span></div>
-                <Barra valor={x.b ? (x.a / x.b) * 100 : 0} color="bg-morado-500" />
+                <Barra valor={x.b ? (x.a / x.b) * 100 : 0} color="bg-acento-500" />
               </div>
             ))}
           </div>
@@ -146,7 +146,7 @@ export default function Inicio() {
             const p = pctDia(d);
             return (
               <div key={iso(d)} className="text-center">
-                <div className="relative h-16 overflow-hidden rounded-2xl bg-tarjeta2"><div className="absolute inset-x-0 bottom-0 bg-morado-500" style={{ height: `${p * 100}%` }} /></div>
+                <div className="relative h-16 overflow-hidden rounded-2xl bg-tarjeta2"><div className="absolute inset-x-0 bottom-0 bg-acento-500" style={{ height: `${p * 100}%` }} /></div>
                 <div className={`mt-1.5 text-[11px] ${iso(d) === hoy ? 'font-bold text-texto' : 'text-tenue'}`}>{DIAS_CORTOS[d.getDay()].toUpperCase()}</div>
               </div>
             );
@@ -155,7 +155,7 @@ export default function Inicio() {
       </Tarjeta>
 
       <Tarjeta>
-        <TituloTarjeta icono={CalendarDays} titulo="Agenda de hoy" sub={`${agenda.length} bloques programados`} accion={<Link to="/agenda" className="text-sm font-medium text-morado-400">Ver calendario</Link>} />
+        <TituloTarjeta icono={CalendarDays} titulo="Agenda de hoy" sub={`${agenda.length} bloques programados`} accion={<Link to="/agenda" className="text-sm font-medium text-acento-400">Ver calendario</Link>} />
         {!agenda.length ? <p className="text-suave">Hoy no tienes bloques en el horario.</p> : (
           <ul className="space-y-3">
             {agenda.map((b) => (
@@ -171,17 +171,17 @@ export default function Inicio() {
       </Tarjeta>
 
       <Tarjeta>
-        <TituloTarjeta icono={ArrowRight} titulo="Prioridades" sub="Ordenadas por urgencia, prioridad e importancia" accion={<Link to="/tareas" className="text-sm font-medium text-morado-400">Ver todas</Link>} />
+        <TituloTarjeta icono={ArrowRight} titulo="Prioridades" sub="Ordenadas por urgencia, prioridad e importancia" accion={<Link to="/tareas" className="text-sm font-medium text-acento-400">Ver todas</Link>} />
         {!prioridades.length ? <p className="text-suave">No tienes nada urgente. Aprovecha para adelantar o descansar.</p> : <div className="space-y-2">{prioridades.map((t) => <FilaTarea key={t.id} t={t} />)}</div>}
       </Tarjeta>
 
       <Tarjeta>
-        <TituloTarjeta icono={ListChecks} titulo="Tareas" sub={pendientes.length ? `${pendientes.length} pendientes` : 'Sin pendientes'} accion={<Link to="/tareas" className="text-sm font-medium text-morado-400">Abrir</Link>} />
+        <TituloTarjeta icono={ListChecks} titulo="Tareas" sub={pendientes.length ? `${pendientes.length} pendientes` : 'Sin pendientes'} accion={<Link to="/tareas" className="text-sm font-medium text-acento-400">Abrir</Link>} />
         {!pendientes.length ? <p className="text-suave">No tienes tareas pendientes.</p> : <div className="space-y-2">{pendientes.slice(0, 4).map((t) => <FilaTarea key={t.id} t={t} />)}</div>}
       </Tarjeta>
 
       <Tarjeta>
-        <TituloTarjeta icono={Wallet} titulo="Resumen financiero" accion={<Link to="/finanzas" className="text-sm font-medium text-morado-400">Abrir</Link>} />
+        <TituloTarjeta icono={Wallet} titulo="Resumen financiero" accion={<Link to="/finanzas" className="text-sm font-medium text-acento-400">Abrir</Link>} />
         <div className="etiqueta !tracking-wider">Balance de cuentas</div>
         <div className={`mt-1 font-titulo text-[34px] font-bold num ${saldo < 0 ? 'text-red-400' : ''}`}>{pesos(saldo)}</div>
         <div className="mt-3 grid grid-cols-2 gap-3">
@@ -196,7 +196,7 @@ export default function Inicio() {
       </div>
       <Tarjeta className="!py-4">
         <div className="mb-3 flex justify-between"><span className="text-lg">Hoy</span><span className="text-suave">{habHechos} de {habHoy.length} completados</span></div>
-        <Barra valor={habHoy.length ? (habHechos / habHoy.length) * 100 : 0} color="bg-morado-500" />
+        <Barra valor={habHoy.length ? (habHechos / habHoy.length) * 100 : 0} color="bg-acento-500" />
       </Tarjeta>
       <div className="space-y-3">
         {habHoy.map((h) => { const r = hechoHoy(h); return <TarjetaHabito key={h.id} h={h} hecho={!!r} registroId={r?.id} fecha={hoy} />; })}
@@ -213,7 +213,7 @@ export default function Inicio() {
         <form onSubmit={agregarPlan} className="flex gap-2">
           <input className="input flex-1" placeholder="Ej: Entregar parcial" value={plan} onChange={(e) => setPlan(e.target.value)} />
           <input type="time" className="input !w-28" value={planHora} onChange={(e) => setPlanHora(e.target.value)} />
-          <button className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-morado-500 text-white"><Plus className="h-5 w-5" /></button>
+          <button className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-acento-500 text-sobre"><Plus className="h-5 w-5" /></button>
         </form>
       </Tarjeta>
 
@@ -232,7 +232,7 @@ export default function Inicio() {
       </Tarjeta>
 
       <Link to="/mercado" className="card flex items-start gap-3 p-5">
-        <span className="grid h-10 w-10 place-items-center rounded-xl bg-morado-500/15 text-morado-400"><ShoppingCart className="h-5 w-5" /></span>
+        <span className="grid h-10 w-10 place-items-center rounded-xl bg-acento-500/15 text-acento-400"><ShoppingCart className="h-5 w-5" /></span>
         <div><div className="text-lg font-semibold">Mercado</div><div className="text-suave">{mercado.length - merComprado ? `${mercado.length - merComprado} productos por comprar` : 'Lista vacía.'}</div></div>
       </Link>
 
@@ -242,7 +242,7 @@ export default function Inicio() {
           { t: 'Hábito', i: Flame, f: () => setForm('habito') }, { t: 'Evento', i: CalendarDays, f: () => setForm('evento') },
           { t: 'Nota', i: NotebookPen, f: () => nav('/notas') },
         ].map(({ t, i: I, f }) => (
-          <button key={t} onClick={f} className="card flex w-24 shrink-0 flex-col items-center gap-2 py-4 text-[15px]"><I className="h-6 w-6 text-morado-400" />{t}</button>
+          <button key={t} onClick={f} className="card flex w-24 shrink-0 flex-col items-center gap-2 py-4 text-[15px]"><I className="h-6 w-6 text-acento-400" />{t}</button>
         ))}
       </div>
 

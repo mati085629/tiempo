@@ -26,7 +26,7 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.18),transparent_60%)] p-6">
+    <div className="flex min-h-dvh items-center justify-center bg-[radial-gradient(ellipse_at_top,rgb(var(--acento-400)/0.18),transparent_60%)] p-6">
       <div className="w-full max-w-sm animate-entrar">
         <div className="mb-10 flex justify-center"><Logo grande /></div>
         <form onSubmit={enviar} className="card space-y-4 p-6">

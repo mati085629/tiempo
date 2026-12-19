@@ -32,7 +32,7 @@ export default function Notas() {
       <p className="mb-4 text-suave">{filas.length} nota{filas.length === 1 ? '' : 's'}</p>
       <form onSubmit={agregar} className="mb-4 flex gap-3">
         <input className="input !rounded-2xl !py-3.5 text-[17px]" placeholder="Nueva nota..." value={texto} onChange={(e) => setTexto(e.target.value)} />
-        <button className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-morado-500 text-white"><Plus className="h-6 w-6" /></button>
+        <button className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-acento-500 text-sobre"><Plus className="h-6 w-6" /></button>
       </form>
       <div className="space-y-3">
         {filas.map((n) => (

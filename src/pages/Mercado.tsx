@@ -39,7 +39,7 @@ export default function Mercado() {
       <p className="mb-4 text-suave">Agrega tus productos</p>
       <form onSubmit={agregar} className="mb-3 flex gap-3">
         <input className="input !rounded-2xl !py-3.5 text-[17px]" placeholder="Agregar producto..." value={nombre} onChange={(e) => setNombre(e.target.value)} />
-        <button className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-morado-500 text-white"><Plus className="h-6 w-6" /></button>
+        <button className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-acento-500 text-sobre"><Plus className="h-6 w-6" /></button>
       </form>
       <div className="mb-5 grid grid-cols-2 gap-3">
         <select className="input !rounded-full" value={categoria} onChange={(e) => setCategoria(e.target.value)}>{CATEGORIAS.map((c) => <option key={c}>{c}</option>)}</select>

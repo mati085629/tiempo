@@ -85,7 +85,7 @@ export function Linea({ etiquetas, valores, alto = 150 }: { etiquetas: string[];
   return (
     <svg viewBox={`0 0 ${ancho} ${alto}`} className="w-full">
       {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="0" x2={ancho} y1={base - f * (base - 10)} y2={base - f * (base - 10)} stroke="rgb(var(--borde))" strokeDasharray="3 4" />)}
-      <polyline points={puntos} fill="none" stroke="#8b5cf6" strokeWidth="2.5" strokeLinejoin="round" />
+      <polyline points={puntos} fill="none" stroke="#2dd4bf" strokeWidth="2.5" strokeLinejoin="round" />
       {etiquetas.map((e, i) => <text key={i} x={x(i)} y={alto - 6} textAnchor="middle" fontSize="9" fill="rgb(var(--tenue))">{e}</text>)}
       {valores.map((v, i) => v > 0 && <title key={`t${i}`}>{pesos(v)}</title>)}
     </svg>
@@ -106,7 +106,7 @@ export function BarrasPct({ etiquetas, valores, alto = 170 }: { etiquetas: strin
         const cx = izq + i * paso + paso / 2;
         return (
           <g key={i}>
-            {h > 0 && <rect x={cx - paso * 0.25} y={base - h} width={paso * 0.5} height={h} rx="3" fill="#8b5cf6" />}
+            {h > 0 && <rect x={cx - paso * 0.25} y={base - h} width={paso * 0.5} height={h} rx="3" fill="#2dd4bf" />}
             <text x={cx} y={alto - 6} textAnchor="middle" fontSize="9" fill="rgb(var(--tenue))">{e}</text>
           </g>
         );

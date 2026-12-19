@@ -67,7 +67,7 @@ export default function Categorias() {
   return (
     <Tarjeta>
       <div className="mb-4 flex items-center gap-2">
-        <Tag className="h-5 w-5 text-morado-400" />
+        <Tag className="h-5 w-5 text-acento-400" />
         <h1 className="flex-1 text-lg font-semibold">Categorías financieras</h1>
         <button onClick={() => abrir(null)} className="btn-secundario"><Plus className="h-4 w-4" />Nueva</button>
       </div>

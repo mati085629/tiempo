@@ -3,42 +3,73 @@
 @tailwind utilities;
 
 :root {
-  --fondo: 9 9 14;
-  --tarjeta: 18 18 26;
-  --tarjeta2: 26 26 37;
-  --borde: 39 39 54;
-  --texto: 244 244 248;
-  --suave: 161 161 178;
-  --tenue: 105 105 122;
+  /* Oscuro: azul medianoche con acento turquesa */
+  --fondo: 7 11 22;
+  --tarjeta: 15 21 38;
+  --tarjeta2: 24 32 54;
+  --borde: 33 43 70;
+  --texto: 238 242 250;
+  --suave: 150 162 190;
+  --tenue: 98 111 142;
+  --acento-300: 153 246 228;
+  --acento-400: 45 212 191;
+  --acento-500: 20 184 166;
+  --acento-600: 13 148 136;
+  --acento-700: 15 118 110;
+  --cielo: 56 189 248;
+  --sobre: 4 22 30;
+  --brillo-1: 45 212 191;
+  --brillo-2: 99 102 241;
   color-scheme: dark;
 }
 :root.claro {
-  --fondo: 245 245 250;
+  --fondo: 244 246 250;
   --tarjeta: 255 255 255;
-  --tarjeta2: 240 240 247;
-  --borde: 225 225 235;
-  --texto: 20 20 30;
-  --suave: 90 90 110;
-  --tenue: 140 140 160;
+  --tarjeta2: 238 242 247;
+  --borde: 222 228 238;
+  --texto: 15 23 42;
+  --suave: 82 94 117;
+  --tenue: 130 142 165;
+  --acento-300: 20 184 166;
+  --acento-400: 13 148 136;
+  --acento-500: 20 184 166;
+  --acento-600: 13 148 136;
+  --acento-700: 17 94 89;
+  --cielo: 14 165 233;
+  --sobre: 255 255 255;
+  --brillo-1: 45 212 191;
+  --brillo-2: 129 140 248;
   color-scheme: light;
 }
 
 @layer base {
-  body { @apply bg-fondo text-texto antialiased; -webkit-tap-highlight-color: transparent; }
-  h1, h2, h3 { @apply font-titulo; }
-  ::selection { @apply bg-morado-500/40; }
+  body {
+    @apply bg-fondo text-texto antialiased;
+    -webkit-tap-highlight-color: transparent;
+    background-image:
+      radial-gradient(60rem 30rem at -10% -10%, rgb(var(--brillo-1) / 0.10), transparent 60%),
+      radial-gradient(50rem 28rem at 110% 0%, rgb(var(--brillo-2) / 0.12), transparent 60%);
+    background-attachment: fixed;
+  }
+  h1, h2, h3 { @apply font-titulo tracking-tight; }
+  ::selection { @apply bg-acento-500/40; }
   input[type='date'], input[type='time'] { color-scheme: inherit; }
 }
 
 @layer components {
-  .card { @apply rounded-2xl border border-borde bg-tarjeta; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-morado-400 disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primario { @apply btn bg-morado-500 text-white hover:bg-morado-600; }
-  .btn-secundario { @apply btn border border-borde bg-tarjeta text-texto hover:bg-tarjeta2; }
-  .btn-icono { @apply inline-flex h-9 w-9 items-center justify-center rounded-full text-suave transition hover:bg-tarjeta2 hover:text-texto; }
-  .input { @apply w-full rounded-xl border border-borde bg-tarjeta px-3.5 py-2.5 text-sm text-texto outline-none transition placeholder:text-tenue focus:border-morado-500 focus:ring-2 focus:ring-morado-500/30; }
-  .chip { @apply rounded-full border border-borde px-3.5 py-1.5 text-sm font-medium text-suave transition hover:text-texto; }
-  .chip-activo { @apply rounded-full border border-morado-500 bg-morado-500 px-3.5 py-1.5 text-sm font-medium text-white; }
-  .etiqueta { @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-tenue; }
+  .card {
+    @apply rounded-[22px] border border-borde/70 bg-tarjeta/80 backdrop-blur-md;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 10px 30px -18px rgb(0 0 0 / 0.6);
+  }
+  :root.claro .card { box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -20px rgb(15 23 42 / 0.25); }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2 text-sm font-semibold transition active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-acento-400 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primario { @apply btn bg-gradient-to-r from-acento-400 to-cielo text-sobre shadow-[0_8px_24px_-10px_rgb(var(--acento-400))] hover:brightness-110; }
+  .btn-secundario { @apply btn border border-borde bg-tarjeta2/60 text-texto hover:bg-tarjeta2; }
+  .btn-icono { @apply inline-flex h-10 w-10 items-center justify-center rounded-2xl text-suave transition hover:bg-tarjeta2 hover:text-texto; }
+  .input { @apply w-full rounded-2xl border border-borde bg-tarjeta2/50 px-4 py-3 text-sm text-texto outline-none transition placeholder:text-tenue focus:border-acento-400 focus:bg-tarjeta focus:ring-4 focus:ring-acento-400/15; }
+  .chip { @apply rounded-full border border-borde bg-tarjeta/60 px-3.5 py-1.5 text-sm font-medium text-suave transition hover:border-acento-400/60 hover:text-texto; }
+  .chip-activo { @apply rounded-full border border-transparent bg-gradient-to-r from-acento-400 to-cielo px-3.5 py-1.5 text-sm font-semibold text-sobre; }
+  .etiqueta { @apply text-[11px] font-bold uppercase tracking-[0.16em] text-tenue; }
   .num { @apply tabular-nums whitespace-nowrap; }
+  .texto-degradado { @apply bg-gradient-to-r from-acento-300 to-cielo bg-clip-text text-transparent; }
 }

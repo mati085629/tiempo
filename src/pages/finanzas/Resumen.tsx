@@ -52,8 +52,8 @@ export default function Finanzas() {
       <ResumenMes movs={filas} mes={hoy} />
       <div className="mt-4 grid grid-cols-2 gap-3">
         {accesos.map(({ a, t, i: I }) => (
-          <Link key={a} to={a} className="card flex flex-col items-center gap-3 py-6 font-medium transition hover:border-morado-500">
-            <span className="grid h-12 w-12 place-items-center rounded-xl bg-morado-500/15 text-morado-400"><I className="h-6 w-6" /></span>{t}
+          <Link key={a} to={a} className="card flex flex-col items-center gap-3 py-6 font-medium transition hover:border-acento-500">
+            <span className="grid h-12 w-12 place-items-center rounded-xl bg-acento-500/15 text-acento-400"><I className="h-6 w-6" /></span>{t}
           </Link>
         ))}
       </div>

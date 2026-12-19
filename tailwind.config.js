@@ -13,11 +13,13 @@ export default {
         texto: v('texto'),
         suave: v('suave'),
         tenue: v('tenue'),
-        morado: { 300: '#c4b5fd', 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9' },
+        sobre: v('sobre'),
+        acento: { 300: v('acento-300'), 400: v('acento-400'), 500: v('acento-500'), 600: v('acento-600'), 700: v('acento-700') },
+        cielo: v('cielo'),
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
-        titulo: ['"Space Grotesk"', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        titulo: ['Sora', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
       },
       keyframes: {
         entrar: { '0%': { opacity: '0', transform: 'translateY(6px)' }, '100%': { opacity: '1', transform: 'none' } },

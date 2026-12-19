@@ -52,13 +52,13 @@ export default function Evolucion() {
   return (
     <div className="space-y-4">
       <div>
-        <div className="etiqueta !text-morado-400">Mi evolución</div>
+        <div className="etiqueta !text-acento-400">Mi evolución</div>
         <h1 className="mt-2 text-[28px] font-bold leading-tight">Tu progreso, con datos reales</h1>
         <p className="mt-1 text-[17px] text-suave">Cada cifra proviene de tus registros del periodo elegido.</p>
       </div>
       <div className="flex gap-1 rounded-full border border-borde bg-tarjeta p-1">
         {([['7', '7 días'], ['mes', 'Este mes'], ['90', '3 meses']] as const).map(([v, t]) => (
-          <button key={v} onClick={() => setPeriodo(v)} className={`rounded-full px-4 py-1.5 text-[15px] ${periodo === v ? 'bg-morado-500 text-white' : 'text-suave'}`}>{t}</button>
+          <button key={v} onClick={() => setPeriodo(v)} className={`rounded-full px-4 py-1.5 text-[15px] ${periodo === v ? 'bg-acento-500 text-sobre' : 'text-suave'}`}>{t}</button>
         ))}
       </div>
 
@@ -86,9 +86,9 @@ export default function Evolucion() {
       <Tarjeta>
         <TituloTarjeta icono={CheckCircle2} titulo="Universidad y productividad" />
         <div className="mb-1 flex justify-between"><span className="text-[17px]">Tareas del periodo</span><span className="text-sm text-suave">{act.universidad.length ? `${act.universidad.filter((t) => t.estado === 'hecha').length} de ${act.universidad.length}` : 'Sin registros'}</span></div>
-        <Barra valor={act.universidad.length ? (act.universidad.filter((t) => t.estado === 'hecha').length / act.universidad.length) * 100 : 0} color="bg-morado-500" />
+        <Barra valor={act.universidad.length ? (act.universidad.filter((t) => t.estado === 'hecha').length / act.universidad.length) * 100 : 0} color="bg-acento-500" />
         <div className="mb-1 mt-4 flex justify-between"><span className="text-[17px]">Hábitos programados</span><span className="text-sm text-suave">{act.hab.h} de {act.hab.p}</span></div>
-        <Barra valor={pctHab} color="bg-morado-500" />
+        <Barra valor={pctHab} color="bg-acento-500" />
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-borde p-3"><div className="text-sm text-suave">Cumplimiento de tareas</div><div className="mt-1 text-2xl font-bold">{act.conFecha.length ? `${Math.round((act.conFecha.filter((t) => t.estado === 'hecha').length / act.conFecha.length) * 100)}%` : '—'}</div></div>
           <div className="rounded-xl border border-borde p-3"><div className="text-sm text-suave">Movimientos registrados</div><div className="mt-1 text-2xl font-bold">{act.m.length}</div></div>
@@ -100,7 +100,7 @@ export default function Evolucion() {
         {[...act.porHabito].sort((a, b) => b.hechos / (b.programados || 1) - a.hechos / (a.programados || 1)).map(({ h, hechos, programados }) => (
           <div key={h.id} className="mb-4 last:mb-0">
             <div className="mb-1.5 flex justify-between"><span className="text-[17px]">{h.nombre}</span><span className="text-sm text-suave">{hechos} de {programados}</span></div>
-            <Barra valor={programados ? (hechos / programados) * 100 : 0} color="bg-morado-500" />
+            <Barra valor={programados ? (hechos / programados) * 100 : 0} color="bg-acento-500" />
           </div>
         ))}
         {!act.porHabito.length && <p className="text-suave">Aún no tienes hábitos activos.</p>}

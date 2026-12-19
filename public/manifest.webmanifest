@@ -4,7 +4,7 @@
   "description": "Organiza tu horario, hábitos y finanzas.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#09090e",
-  "theme_color": "#09090e",
+  "background_color": "#070b16",
+  "theme_color": "#070b16",
   "icons": [{ "src": "/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

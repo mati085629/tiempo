@@ -47,7 +47,7 @@ export default function Agenda() {
       <div className="mb-4 flex items-start justify-between gap-2">
         <h1 className="text-[24px] font-bold leading-tight sm:text-[28px]">Horario y<br />calendario</h1>
         <div className="flex gap-1.5 pt-1">
-          <button onClick={() => nav('/ia')} className="btn-secundario !px-3"><Sparkles className="h-4 w-4 text-morado-400" />Sugerencias</button>
+          <button onClick={() => nav('/ia')} className="btn-secundario !px-3"><Sparkles className="h-4 w-4 text-acento-400" />Sugerencias</button>
           <button onClick={() => setCrearEn(hoy)} className="btn-primario !px-3"><Plus className="h-4 w-4" />Crear</button>
         </div>
       </div>
@@ -68,7 +68,7 @@ export default function Agenda() {
               const esHoy = iso(d) === hoy;
               return (
                 <div key={iso(d)} className="sticky top-0 z-10 border-b border-l border-borde bg-tarjeta px-2 pb-2 pt-3 text-center" style={{ borderTop: `3px solid ${c.barra}` }}>
-                  <div className={`flex items-center justify-center gap-1 font-semibold ${esHoy ? 'text-morado-400' : ''}`}>
+                  <div className={`flex items-center justify-center gap-1 font-semibold ${esHoy ? 'text-acento-400' : ''}`}>
                     {DIAS_CORTOS[d.getDay()]} {d.getDate()}
                     <button onClick={() => setCrearEn(iso(d))} className="text-tenue hover:text-texto" aria-label="Agregar"><Plus className="h-4 w-4" /></button>
                   </div>
@@ -86,7 +86,7 @@ export default function Agenda() {
               <div key={iso(d)} className="relative border-l border-borde" style={{ height: (H1 - H0) * PX }}
                 onClick={(e) => { if (e.target === e.currentTarget) setCrearEn(iso(d)); }}>
                 {Array.from({ length: H1 - H0 }, (_, i) => <div key={i} className="pointer-events-none absolute inset-x-0 border-t border-borde/50" style={{ top: i * PX }} />)}
-                {iso(d) === hoy && (() => { const n = new Date(); const t = (n.getHours() + n.getMinutes() / 60 - H0) * PX; return t > 0 ? <div className="pointer-events-none absolute inset-x-0 z-[5] h-0.5 bg-morado-500" style={{ top: t }} /> : null; })()}
+                {iso(d) === hoy && (() => { const n = new Date(); const t = (n.getHours() + n.getMinutes() / 60 - H0) * PX; return t > 0 ? <div className="pointer-events-none absolute inset-x-0 z-[5] h-0.5 bg-acento-500" style={{ top: t }} /> : null; })()}
                 {bloquesDelDia(bloques, d).map((b) => {
                   const top = ((minutos(b.inicio) - H0 * 60) / 60) * PX;
                   const alto = Math.max(22, ((minutos(b.fin) - minutos(b.inicio)) / 60) * PX - 3);
@@ -110,7 +110,7 @@ export default function Agenda() {
           <ul className="space-y-2">
             {proximas.map((t) => (
               <li key={t.id} className="flex items-center gap-3">
-                <span className="w-16 text-sm text-morado-400">{deIso(t.fecha!).getDate()} {MESES[deIso(t.fecha!).getMonth()].slice(0, 3)}</span>
+                <span className="w-16 text-sm text-acento-400">{deIso(t.fecha!).getDate()} {MESES[deIso(t.fecha!).getMonth()].slice(0, 3)}</span>
                 <span className="flex-1">{t.titulo}</span>
                 {t.hora && <span className="text-sm text-suave">{hora(t.hora)}</span>}
               </li>

@@ -93,7 +93,7 @@ export function FormMovimiento({ abierta, cerrar, editar, tipoInicial = 'gasto' 
           <div className="flex flex-wrap gap-2">
             {cats.map((c) => (
               <button key={c.id} type="button" onClick={() => setCategoria(c.id)}
-                className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition ${categoria === c.id ? 'border-morado-500 bg-morado-500/20 text-texto' : 'border-borde text-suave'}`}>
+                className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition ${categoria === c.id ? 'border-acento-500 bg-acento-500/20 text-texto' : 'border-borde text-suave'}`}>
                 <span className="h-2 w-2 rounded-full" style={{ background: c.color }} />{c.nombre}
               </button>
             ))}
@@ -199,7 +199,7 @@ export function Interruptor({ titulo, sub, valor, cambiar }: { titulo: string; s
   return (
     <button type="button" onClick={() => cambiar(!valor)} className="flex w-full items-center gap-3 rounded-2xl border border-borde p-4 text-left">
       <div className="flex-1"><div className="font-medium">{titulo}</div>{sub && <div className="text-sm text-suave">{sub}</div>}</div>
-      <span className={`relative h-7 w-12 rounded-full transition ${valor ? 'bg-morado-500' : 'bg-tarjeta2'}`}>
+      <span className={`relative h-7 w-12 rounded-full transition ${valor ? 'bg-acento-500' : 'bg-tarjeta2'}`}>
         <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${valor ? 'left-6' : 'left-1'}`} />
       </span>
     </button>
@@ -236,7 +236,7 @@ export function FormHabito({ abierta, cerrar, editar }: { abierta: boolean; cerr
           <div className="flex justify-between gap-1">
             {[1, 2, 3, 4, 5, 6, 0].map((d) => (
               <button key={d} type="button" onClick={() => setDias(dias.includes(d) ? dias.filter((x) => x !== d) : [...dias, d])}
-                className={`h-10 w-10 rounded-full font-semibold transition ${dias.includes(d) ? 'bg-morado-500 text-white' : 'bg-tarjeta2 text-suave'}`}>{DIAS_LETRA[d]}</button>
+                className={`h-10 w-10 rounded-full font-semibold transition ${dias.includes(d) ? 'bg-acento-500 text-sobre' : 'bg-tarjeta2 text-suave'}`}>{DIAS_LETRA[d]}</button>
             ))}
           </div>
         </Campo>
@@ -246,7 +246,7 @@ export function FormHabito({ abierta, cerrar, editar }: { abierta: boolean; cerr
         <Campo etiqueta="Ícono">
           <div className="flex flex-wrap gap-2">
             {ICONOS_HABITO.map((i) => (
-              <button key={i} type="button" onClick={() => setIcono(i)} className={`grid h-10 w-10 place-items-center rounded-xl ${icono === i ? 'bg-morado-500 text-white' : 'bg-tarjeta2 text-suave'}`}>
+              <button key={i} type="button" onClick={() => setIcono(i)} className={`grid h-10 w-10 place-items-center rounded-xl ${icono === i ? 'bg-acento-500 text-sobre' : 'bg-tarjeta2 text-suave'}`}>
                 <IconoHabito nombre={i} className="h-5 w-5" />
               </button>
             ))}

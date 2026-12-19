@@ -5,8 +5,8 @@ export function Encabezado({ icono: Icono, titulo, sub, accion }: { icono?: Luci
   return (
     <div className="mb-5 flex items-start justify-between gap-3 animate-entrar">
       <div className="min-w-0">
-        <h1 className="flex items-center gap-2.5 text-[28px] font-bold leading-tight tracking-tight">
-          {Icono && <Icono className="h-7 w-7 shrink-0 text-morado-400" strokeWidth={2} />}
+        <h1 className="flex items-center gap-2.5 text-[28px] font-bold leading-tight">
+          {Icono && <Icono className="h-7 w-7 shrink-0 text-acento-400" strokeWidth={2} />}
           {titulo}
         </h1>
         {sub && <p className="mt-1 text-[15px] text-suave">{sub}</p>}
@@ -24,7 +24,7 @@ export function TituloTarjeta({ icono: Icono, titulo, sub, accion }: { icono?: L
   return (
     <div className="mb-4 flex items-start gap-3">
       {Icono && (
-        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-morado-500/15 text-morado-400">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-acento-400/20 to-cielo/10 text-acento-400 ring-1 ring-acento-400/20">
           <Icono className="h-[18px] w-[18px]" />
         </div>
       )}
@@ -48,8 +48,9 @@ export function Hoja({ abierta, cerrar, titulo, sub, children }: { abierta: bool
   if (!abierta) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={cerrar} />
-      <div className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-borde bg-tarjeta p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] animate-subir sm:rounded-3xl">
+      <div className="absolute inset-0 bg-[#020617]/70 backdrop-blur-sm" onClick={cerrar} />
+      <div className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-borde bg-tarjeta p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl animate-subir sm:rounded-[28px]">
+        <div className="mx-auto -mt-2 mb-3 h-1.5 w-10 rounded-full bg-borde sm:hidden" />
         <button onClick={cerrar} className="btn-icono absolute right-4 top-4" aria-label="Cerrar"><X className="h-5 w-5" /></button>
         <h2 className="text-center text-xl font-semibold">{titulo}</h2>
         {sub && <p className="mt-1 text-center text-suave">{sub}</p>}
@@ -72,7 +73,7 @@ export function Campo({ etiqueta, children, ayuda }: { etiqueta: string; childre
 export function Vacio({ icono: Icono, titulo, texto, accion }: { icono: LucideIcon; titulo: string; texto?: string; accion?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-14 text-center animate-entrar">
-      <div className="grid h-24 w-24 place-items-center rounded-3xl bg-morado-500/10 text-morado-400">
+      <div className="grid h-24 w-24 place-items-center rounded-3xl bg-acento-500/10 text-acento-400">
         <Icono className="h-10 w-10" />
       </div>
       <h3 className="mt-5 text-xl font-semibold">{titulo}</h3>
@@ -98,9 +99,9 @@ export function Cargando() {
 
 export function Segmentado<T extends string>({ valor, opciones, cambiar }: { valor: T; opciones: { v: T; t: string }[]; cambiar: (v: T) => void }) {
   return (
-    <div className="grid rounded-full border border-borde bg-tarjeta p-1" style={{ gridTemplateColumns: `repeat(${opciones.length}, 1fr)` }}>
+    <div className="grid rounded-2xl border border-borde/70 bg-tarjeta/70 p-1" style={{ gridTemplateColumns: `repeat(${opciones.length}, 1fr)` }}>
       {opciones.map((o) => (
-        <button key={o.v} onClick={() => cambiar(o.v)} className={`rounded-full py-2 text-[15px] font-medium transition ${valor === o.v ? 'bg-fondo text-texto shadow' : 'text-suave'}`}>
+        <button key={o.v} onClick={() => cambiar(o.v)} className={`rounded-xl py-2 text-[15px] font-semibold transition ${valor === o.v ? 'bg-tarjeta2 text-texto shadow-[inset_0_0_0_1px_rgb(var(--acento-400)/0.35)]' : 'text-suave hover:text-texto'}`}>
           {o.t}
         </button>
       ))}
@@ -126,7 +127,7 @@ const tonos = {
 
 export function TarjetaMonto({ icono: Icono, titulo, valor, tono, pie, colorValor }: { icono: LucideIcon; titulo: string; valor: string; tono: keyof typeof tonos; pie?: ReactNode; colorValor?: string }) {
   return (
-    <div className={`rounded-2xl border p-5 ${tonos[tono]}`}>
+    <div className={`rounded-[22px] border p-5 ${tonos[tono]}`}>
       <div className="flex items-center gap-2 text-[15px]"><Icono className="h-4 w-4" />{titulo}</div>
       <div className={`mt-1.5 font-titulo text-[32px] font-bold leading-none num ${colorValor ?? ''}`}>{valor}</div>
       {pie && <div className="mt-2.5 text-sm text-suave">{pie}</div>}
@@ -136,7 +137,7 @@ export function TarjetaMonto({ icono: Icono, titulo, valor, tono, pie, colorValo
 
 export function Dato({ etiqueta, valor, color = '' }: { etiqueta: string; valor: ReactNode; color?: string }) {
   return (
-    <div className="rounded-xl border border-borde bg-tarjeta px-3.5 py-3">
+    <div className="rounded-2xl border border-borde/70 bg-tarjeta2/40 px-3.5 py-3">
       <div className="etiqueta !tracking-wider">{etiqueta}</div>
       <div className={`mt-1 text-lg font-semibold num ${color}`}>{valor}</div>
     </div>
@@ -147,7 +148,7 @@ export function Punto({ color }: { color: string }) {
   return <span className="inline-block h-3 w-3 shrink-0 rounded-full" style={{ background: color }} />;
 }
 
-export const COLORES = ['#8b5cf6', '#3b82f6', '#10b981', '#14b8a6', '#f59e0b', '#f97316', '#ef4444', '#ec4899', '#6b7280'];
+export const COLORES = ['#2dd4bf', '#8b5cf6', '#3b82f6', '#10b981', '#14b8a6', '#f59e0b', '#f97316', '#ef4444', '#ec4899', '#6b7280'];
 
 export function SelectorColor({ valor, cambiar }: { valor: string; cambiar: (c: string) => void }) {
   return (
