@@ -62,18 +62,18 @@ export default function GastosFijos() {
             const p = !!pagado(g);
             const e = estado(g);
             return (
-              <li key={g.id} className="card flex items-center gap-3 p-4">
+              <li key={g.id} className="card flex items-center gap-2.5 p-4">
                 <button onClick={() => alternar(g)} aria-label={p ? 'Marcar no pagado' : 'Marcar pagado'}
                   className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border transition ${p ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-borde text-suave hover:border-emerald-500'}`}>
                   <Check className="h-5 w-5" />
                 </button>
                 <div className="min-w-0 flex-1">
                   <div className={`truncate text-[17px] font-medium ${p ? 'text-suave line-through' : ''}`}>{g.nombre}</div>
-                  <div className={`text-sm ${e === 'venció' ? 'text-red-400' : 'text-suave'}`}>Día {g.dia} · {e}</div>
+                  <div className={`whitespace-nowrap text-sm ${e === 'venció' ? 'text-red-400' : 'text-suave'}`}>Día {g.dia} · {e}</div>
                 </div>
-                <span className="text-lg font-semibold num">{pesos(g.monto)}</span>
-                <button onClick={() => { setEditar(g); setForm(true); }} className="btn-icono" aria-label="Editar"><Pencil className="h-4 w-4" /></button>
-                <button onClick={() => quitar(g)} className="btn-icono" aria-label="Borrar"><Trash2 className="h-4 w-4" /></button>
+                <span className="font-semibold num">{pesos(g.monto)}</span>
+                <button onClick={() => { setEditar(g); setForm(true); }} className="btn-icono !h-8 !w-8" aria-label="Editar"><Pencil className="h-4 w-4" /></button>
+                <button onClick={() => quitar(g)} className="btn-icono !h-8 !w-8" aria-label="Borrar"><Trash2 className="h-4 w-4" /></button>
               </li>
             );
           })}

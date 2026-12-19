@@ -102,10 +102,10 @@ export default function Shell({ children }: { children: ReactNode }) {
       <main className="mx-auto max-w-2xl px-4 pb-36 pt-5">{children}</main>
 
       {/* Botón + */}
-      <button onClick={() => setCrear(true)} aria-label="Crear"
+      {loc.pathname !== '/ia' && <button onClick={() => setCrear(true)} aria-label="Crear"
         className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-[max(1rem,calc(50vw-21rem))] z-30 grid h-16 w-16 place-items-center rounded-full bg-morado-500 text-white shadow-[0_8px_30px_rgba(139,92,246,0.55)] transition hover:bg-morado-600 active:scale-95">
         <Plus className="h-8 w-8" />
-      </button>
+      </button>}
 
       {/* Navegación inferior */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-borde bg-fondo/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">

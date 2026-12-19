@@ -44,11 +44,11 @@ export default function Agenda() {
 
   return (
     <>
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <h1 className="text-[28px] font-bold leading-tight">Horario y<br />calendario</h1>
-        <div className="flex gap-2 pt-1">
-          <button onClick={() => nav('/ia')} className="btn-secundario"><Sparkles className="h-4 w-4 text-morado-400" />Sugerencias</button>
-          <button onClick={() => setCrearEn(hoy)} className="btn-primario"><Plus className="h-4 w-4" />Crear</button>
+      <div className="mb-4 flex items-start justify-between gap-2">
+        <h1 className="text-[24px] font-bold leading-tight sm:text-[28px]">Horario y<br />calendario</h1>
+        <div className="flex gap-1.5 pt-1">
+          <button onClick={() => nav('/ia')} className="btn-secundario !px-3"><Sparkles className="h-4 w-4 text-morado-400" />Sugerencias</button>
+          <button onClick={() => setCrearEn(hoy)} className="btn-primario !px-3"><Plus className="h-4 w-4" />Crear</button>
         </div>
       </div>
       <div className="mb-3 flex items-center justify-between">
