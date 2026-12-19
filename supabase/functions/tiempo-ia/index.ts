@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
     const auth = req.headers.get('Authorization') ?? '';
-    const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } });
+    const sb = createClient(Deno.env.get('SUPABASE_URL')!, clavePublica(), { global: { headers: { Authorization: auth } } });
     const { data: u } = await sb.auth.getUser();
     if (!u.user) return json({ error: 'Sin sesión' }, 401);
 
@@ -88,6 +88,7 @@ Deno.serve(async (req) => {
     // La conversación debe empezar con el usuario.
     while (previos.length && previos[0].role !== 'user') previos.shift();
 
+    if (!Deno.env.get('GEMINI_API_KEY')) return json({ error: 'Falta el secreto GEMINI_API_KEY en Supabase' }, 500);
     const ai = new GoogleGenAI({ apiKey: Deno.env.get('GEMINI_API_KEY') });
     const r = await ai.models.generateContent({
       model: Deno.env.get('GEMINI_MODEL') ?? 'gemini-3.8-flash',
@@ -111,6 +112,15 @@ Deno.serve(async (req) => {
     return json({ error: (e as Error).message }, 500);
   }
 });
+
+/** Proyectos nuevos traen SUPABASE_PUBLISHABLE_KEYS; los viejos, SUPABASE_ANON_KEY. */
+function clavePublica(): string {
+  try {
+    const claves = JSON.parse(Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') ?? '{}') as Record<string, string>;
+    if (claves.default) return claves.default;
+  } catch { /* sigue con la clave vieja */ }
+  return Deno.env.get('SUPABASE_ANON_KEY') ?? '';
+}
 
 function json(d: unknown, status = 200) {
   return new Response(JSON.stringify(d), { status, headers: { ...cors, 'Content-Type': 'application/json' } });

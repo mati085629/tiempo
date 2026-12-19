@@ -38,7 +38,16 @@ export default function IA() {
     setTexto(''); setError(null); setPendiente(msg); setPensando(true); setAcciones([]);
     const { data, error: err } = await supabase.functions.invoke('tiempo-ia', { body: { mensaje: msg, hoy: hoyIso() } });
     setPensando(false); setPendiente(null);
-    if (err || data?.error) { setError('El asistente no respondió. Revisa que la función tiempo-ia esté publicada y tenga la clave de Gemini.'); return; }
+    if (err || data?.error) {
+      let detalle = data?.error ?? err?.message ?? '';
+      const ctx = (err as { context?: Response } | null)?.context;
+      if (ctx && typeof ctx.text === 'function') {
+        const t = await ctx.text().catch(() => '');
+        detalle = `${ctx.status} ${t || detalle}`.trim();
+      }
+      setError(`El asistente no respondió. Detalle: ${detalle || 'sin detalle'}`);
+      return;
+    }
     setAcciones(data.acciones ?? []);
     avisarCambio('ia_mensajes');
   }
