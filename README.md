@@ -26,7 +26,7 @@ npm run build   # revisa tipos y arma dist/
 
 ## Publicar
 
-Cloudflare Workers conectado a la rama `main`: build command `npm run build`, deploy command `npx wrangler deploy` (lee `wrangler.jsonc`, que publica `dist`).
+Publicada en https://tiempo.mati085629.workers.dev. Cloudflare Workers conectado a la rama `main`: build command `npm run build`, deploy command `npx wrangler deploy` (lee `wrangler.jsonc`, que publica `dist`).
 
 ## Reglas del presupuesto
 
