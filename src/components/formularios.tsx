@@ -1,10 +1,11 @@
 // Formularios en hoja inferior para crear o editar cada cosa. Se usan desde las pantallas y desde el botón +.
 import { useEffect, useState, type FormEvent } from 'react';
-import { Book, Brain, Check, Droplet, Dumbbell, Heart, Moon, PiggyBank, Plus, Smartphone, Star, X } from 'lucide-react';
+import { Bell, Book, Brain, CalendarDays, Check, Droplet, Dumbbell, GraduationCap, Heart, ListChecks, Moon, PiggyBank, Plus, Smartphone, Star, X } from 'lucide-react';
 import { Campo, Hoja, SelectorColor } from './ui';
 import { actualizar, avisarCambio, crear, useTabla } from '../lib/datos';
 import { supabase } from '../lib/supabase';
-import { DIAS_LETRA, hoyIso, iso, inicioMes } from '../lib/fechas';
+import { DIAS_LETRA, hoyIso, iso, inicioMes, minutos } from '../lib/fechas';
+import { masMinutos } from '../lib/agenda';
 import { leerMonto, pesos } from '../lib/formato';
 import type { Bloque, Categoria, Cuenta, GastoFijo, Habito, Meta, Movimiento, Tarea, TipoBloque, TipoMov } from '../lib/tipos';
 
@@ -270,58 +271,114 @@ const COLOR_TIPO: Record<TipoBloque, string> = { clase: '#8b5cf6', evento: '#10b
 
 type TipoPlan = 'tarea' | 'recordatorio' | 'evento' | 'clase' | 'entreno';
 
-export function FormPlan({ abierta, cerrar, fecha, editar }: { abierta: boolean; cerrar: () => void; fecha: string; editar?: Bloque | null }) {
-  const [tipo, setTipo] = useState<TipoPlan>('tarea');
+const TIPOS_PLAN: { v: TipoPlan; t: string; i: typeof Star }[] = [
+  { v: 'evento', t: 'Evento', i: CalendarDays },
+  { v: 'clase', t: 'Clase', i: GraduationCap },
+  { v: 'entreno', t: 'Entreno', i: Dumbbell },
+  { v: 'tarea', t: 'Tarea', i: ListChecks },
+  { v: 'recordatorio', t: 'Recordatorio', i: Bell },
+];
+const DURACIONES = [{ m: 30, t: '30 min' }, { m: 60, t: '1 h' }, { m: 90, t: '1 h 30' }, { m: 120, t: '2 h' }, { m: 180, t: '3 h' }];
+const LETRAS = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+
+export function FormPlan({ abierta, cerrar, fecha, editar, horaInicial, tipoInicial = 'evento' }: {
+  abierta: boolean; cerrar: () => void; fecha: string; editar?: Bloque | null; horaInicial?: string | null; tipoInicial?: TipoPlan;
+}) {
+  const [tipo, setTipo] = useState<TipoPlan>(tipoInicial);
   const [titulo, setTitulo] = useState('');
+  const [dia, setDia] = useState(fecha);
   const [inicio, setInicio] = useState('');
   const [fin, setFin] = useState('');
   const [lugar, setLugar] = useState('');
   const [prioridad, setPrioridad] = useState<Tarea['prioridad']>('media');
   const [semanal, setSemanal] = useState(false);
-  const [color, setColor] = useState(COLOR_TIPO.tarea);
+  const [diasRep, setDiasRep] = useState<number[]>([]);
+  const [color, setColor] = useState(COLOR_TIPO.evento);
   const { guardando, enviar } = useEnviar(cerrar);
 
   useEffect(() => {
     if (!abierta) return;
-    const t = (editar?.tipo as TipoPlan) ?? 'tarea';
-    setTipo(t); setTitulo(editar?.titulo ?? ''); setInicio(editar?.inicio.slice(0, 5) ?? ''); setFin(editar?.fin.slice(0, 5) ?? '');
-    setLugar(editar?.lugar ?? ''); setSemanal(editar ? editar.dia_semana !== null : false); setColor(editar?.color ?? COLOR_TIPO[t]); setPrioridad('media');
-  }, [abierta, editar]);
+    const t = (editar?.tipo as TipoPlan) ?? tipoInicial;
+    const f = editar?.fecha ?? fecha;
+    const ini = editar?.inicio.slice(0, 5) ?? horaInicial ?? '';
+    setTipo(t); setTitulo(editar?.titulo ?? ''); setDia(f); setInicio(ini);
+    setFin(editar?.fin.slice(0, 5) ?? (ini ? masMinutos(ini, 60) : ''));
+    setLugar(editar?.lugar ?? ''); setSemanal(editar ? editar.dia_semana !== null : t === 'clase');
+    const dSem = editar?.dia_semana ?? new Date(`${f}T12:00:00`).getDay();
+    setDiasRep([dSem]); setColor(editar?.color ?? COLOR_TIPO[t]); setPrioridad('media');
+  }, [abierta, editar, fecha, horaInicial, tipoInicial]);
 
   const esBloque = tipo === 'evento' || tipo === 'clase' || tipo === 'entreno';
-  const d = new Date(`${fecha}T12:00:00`);
+  const duracion = inicio && fin ? minutos(fin) - minutos(inicio) : 0;
+  const cambiarDia = (f: string) => { setDia(f); if (!editar) setDiasRep([new Date(`${f}T12:00:00`).getDay()]); };
+  const alternarDia = (n: number) => setDiasRep(diasRep.includes(n) ? diasRep.filter((x) => x !== n) : [...diasRep, n].sort());
 
   return (
-    <Hoja abierta={abierta} cerrar={cerrar} titulo={editar ? 'Editar bloque' : 'Crear en el plan'} sub={editar ? undefined : `Se agregará al ${fecha.split('-').reverse().join('/')}`}>
+    <Hoja abierta={abierta} cerrar={cerrar} titulo={editar ? 'Editar' : 'Agregar al calendario'}>
       <form className="space-y-4" onSubmit={enviar(async () => {
         if (tipo === 'tarea') {
-          await crear<Tarea>('tareas', { titulo: titulo.trim(), fecha, hora: inicio || null, prioridad });
+          await crear<Tarea>('tareas', { titulo: titulo.trim(), fecha: dia, hora: inicio || null, prioridad });
         } else if (tipo === 'recordatorio') {
-          await crear('recordatorios', { titulo: titulo.trim(), fecha, hora: inicio || null });
+          await crear('recordatorios', { titulo: titulo.trim(), fecha: dia, hora: inicio || null });
         } else {
           if (!inicio || !fin) throw new Error('Pon la hora de inicio y de fin.');
           if (fin <= inicio) throw new Error('La hora de fin debe ser después del inicio.');
-          const fila: Partial<Bloque> = {
-            titulo: titulo.trim(), tipo, inicio, fin, lugar: lugar.trim() || null, color,
-            dia_semana: semanal ? (editar?.dia_semana ?? d.getDay()) : null, fecha: semanal ? null : (editar?.fecha ?? fecha),
-          };
-          if (editar) await actualizar<Bloque>('bloques', editar.id, fila);
-          else await crear<Bloque>('bloques', fila);
+          if (semanal && !diasRep.length) throw new Error('Elige al menos un día de la semana.');
+          const base: Partial<Bloque> = { titulo: titulo.trim(), tipo, inicio, fin, lugar: lugar.trim() || null, color };
+          if (editar) {
+            await actualizar<Bloque>('bloques', editar.id, { ...base, dia_semana: semanal ? diasRep[0] : null, fecha: semanal ? null : dia });
+          } else if (semanal) {
+            for (const n of diasRep) await crear<Bloque>('bloques', { ...base, dia_semana: n, fecha: null });
+          } else {
+            await crear<Bloque>('bloques', { ...base, dia_semana: null, fecha: dia });
+          }
         }
       })}>
         {!editar && (
-          <Opciones valor={tipo} cambiar={(t) => { setTipo(t); setColor(COLOR_TIPO[t]); }}
-            opciones={[{ v: 'tarea', t: 'Tarea' }, { v: 'recordatorio', t: 'Recordatorio' }, { v: 'evento', t: 'Evento' }, { v: 'clase', t: 'Clase' }, { v: 'entreno', t: 'Entreno' }]} />
+          <div className="grid grid-cols-5 gap-1.5">
+            {TIPOS_PLAN.map(({ v, t, i: I }) => {
+              const activo = tipo === v;
+              return (
+                <button key={v} type="button" onClick={() => { setTipo(v); setColor(COLOR_TIPO[v]); if (v === 'clase') setSemanal(true); }}
+                  className={`flex flex-col items-center gap-1 rounded-2xl border py-2.5 text-[11px] font-semibold transition ${activo ? 'border-transparent text-white' : 'border-borde text-suave hover:text-texto'}`}
+                  style={activo ? { background: COLOR_TIPO[v] } : undefined}>
+                  <I className="h-5 w-5" />{t === 'Recordatorio' ? 'Aviso' : t}
+                </button>
+              );
+            })}
+          </div>
         )}
-        <Campo etiqueta="Título"><input className="input" required placeholder={tipo === 'clase' ? 'Ej: Cálculo univariado' : 'Ej: Entregar ensayo de cálculo'} value={titulo} onChange={(e) => setTitulo(e.target.value)} /></Campo>
+        <input className="input !py-3.5 text-[17px] font-semibold" required autoFocus={!editar}
+          placeholder={tipo === 'clase' ? 'Nombre de la clase' : tipo === 'entreno' ? 'Ej: Gym, fútbol' : tipo === 'tarea' ? '¿Qué tienes que hacer?' : tipo === 'recordatorio' ? '¿Qué te recuerdo?' : '¿Qué vas a hacer?'}
+          value={titulo} onChange={(e) => setTitulo(e.target.value)} />
+
+        {!(esBloque && semanal) && (
+          <Campo etiqueta="Día"><input type="date" className="input" required value={dia} onChange={(e) => cambiarDia(e.target.value)} /></Campo>
+        )}
+
         {esBloque ? (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <Campo etiqueta="Inicio"><input type="time" className="input" required value={inicio} onChange={(e) => setInicio(e.target.value)} /></Campo>
-              <Campo etiqueta="Fin"><input type="time" className="input" required value={fin} onChange={(e) => setFin(e.target.value)} /></Campo>
+              <Campo etiqueta="Empieza"><input type="time" className="input" required value={inicio} onChange={(e) => { const v = e.target.value; setInicio(v); if (v && (!fin || fin <= v)) setFin(masMinutos(v, duracion > 0 ? duracion : 60)); }} /></Campo>
+              <Campo etiqueta="Termina"><input type="time" className="input" required value={fin} onChange={(e) => setFin(e.target.value)} /></Campo>
             </div>
+            <div className="-mt-1 flex flex-wrap gap-1.5">
+              {DURACIONES.map(({ m, t }) => (
+                <button key={m} type="button" disabled={!inicio} onClick={() => setFin(masMinutos(inicio, m))}
+                  className={`${duracion === m ? 'chip-activo' : 'chip'} !px-3 !py-1 !text-xs disabled:opacity-40`}>{t}</button>
+              ))}
+            </div>
+            <Interruptor titulo="Se repite cada semana" sub={semanal ? 'Elige los días' : 'Solo este día'} valor={semanal} cambiar={setSemanal} />
+            {semanal && (
+              <div className="grid grid-cols-7 gap-1.5">
+                {[1, 2, 3, 4, 5, 6, 0].map((n) => (
+                  <button key={n} type="button" onClick={() => (editar ? setDiasRep([n]) : alternarDia(n))}
+                    className={`h-10 rounded-xl text-sm font-bold transition ${diasRep.includes(n) ? 'text-white' : 'bg-tarjeta2 text-suave'}`}
+                    style={diasRep.includes(n) ? { background: color } : undefined}>{LETRAS[n]}</button>
+                ))}
+              </div>
+            )}
             <Campo etiqueta="Lugar (opcional)"><input className="input" placeholder="Ej: B 107" value={lugar} onChange={(e) => setLugar(e.target.value)} /></Campo>
-            <Interruptor titulo="Se repite cada semana" sub={`Todos los ${['domingos', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados'][d.getDay()]}`} valor={semanal} cambiar={setSemanal} />
             <Campo etiqueta="Color"><SelectorColor valor={color} cambiar={setColor} /></Campo>
           </>
         ) : (
@@ -334,7 +391,7 @@ export function FormPlan({ abierta, cerrar, fecha, editar }: { abierta: boolean;
             )}
           </>
         )}
-        <button disabled={guardando} className="btn-primario w-full py-3">{guardando ? 'Guardando…' : editar ? 'Guardar' : 'Agregar al plan'}</button>
+        <button disabled={guardando} className="btn-primario w-full py-3.5 text-[15px]">{guardando ? 'Guardando…' : editar ? 'Guardar cambios' : esBloque && semanal && diasRep.length > 1 ? `Agregar ${diasRep.length} días` : 'Agregar'}</button>
       </form>
     </Hoja>
   );

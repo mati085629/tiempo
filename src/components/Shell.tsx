@@ -100,7 +100,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       <main className="mx-auto max-w-2xl px-4 pb-44 pt-5">{loc.pathname.startsWith('/finanzas') && <PestanasFinanzas />}{children}</main>
 
       {/* Botón + */}
-      {loc.pathname !== '/ia' && <button onClick={() => setCrear(true)} aria-label="Crear"
+      {loc.pathname !== '/ia' && loc.pathname !== '/agenda' && <button onClick={() => setCrear(true)} aria-label="Crear"
         className="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] right-[max(1rem,calc(50vw-21rem))] z-30 grid h-16 w-16 place-items-center rounded-[22px] bg-gradient-to-br from-acento-300 to-cielo text-sobre shadow-[0_14px_34px_-10px_rgb(var(--acento-400))] transition hover:brightness-110 active:scale-95">
         <Plus className="h-8 w-8" strokeWidth={2.4} />
       </button>}
