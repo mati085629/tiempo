@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { ArrowLeftRight, Calendar, CreditCard, History, PiggyBank, ReceiptText, Tags, Target, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
+import { AtajosFinanzas } from '../../components/NavFinanzas';
+import { TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { Encabezado, Tarjeta, TarjetaMonto, TituloTarjeta } from '../../components/ui';
 import { BarrasDobles, DonaConLeyenda } from '../../components/graficos';
 import { useTabla } from '../../lib/datos';
@@ -32,31 +32,14 @@ export function ResumenMes({ movs, mes }: { movs: Movimiento[]; mes: Date }) {
   );
 }
 
-const accesos = [
-  { a: '/finanzas/movimientos', t: 'Movimientos', i: ArrowLeftRight },
-  { a: '/finanzas/presupuesto', t: 'Presupuesto', i: Target },
-  { a: '/finanzas/fijos', t: 'Gastos fijos', i: ReceiptText },
-  { a: '/finanzas/historial', t: 'Historial', i: History },
-  { a: '/finanzas/metas', t: 'Metas', i: PiggyBank },
-  { a: '/finanzas/cuentas', t: 'Cuentas', i: CreditCard },
-  { a: '/finanzas/categorias', t: 'Categorías', i: Tags },
-  { a: '/agenda', t: 'Calendario', i: Calendar },
-];
-
 export default function Finanzas() {
   const hoy = new Date();
   const { filas } = useMovimientosMes(hoy);
   return (
     <>
       <Encabezado icono={Wallet} titulo="Finanzas" sub="Resumen del mes actual." />
+      <section className="card mb-4 p-3"><AtajosFinanzas sin="/finanzas" /></section>
       <ResumenMes movs={filas} mes={hoy} />
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        {accesos.map(({ a, t, i: I }) => (
-          <Link key={a} to={a} className="card flex flex-col items-center gap-3 py-6 font-medium transition hover:border-acento-500">
-            <span className="grid h-12 w-12 place-items-center rounded-xl bg-acento-500/15 text-acento-400"><I className="h-6 w-6" /></span>{t}
-          </Link>
-        ))}
-      </div>
     </>
   );
 }

@@ -5,6 +5,7 @@ import {
   MapPin, Plus, ReceiptText, Send, Sparkles, TrendingDown, TrendingUp, Trophy, Wallet,
 } from 'lucide-react';
 import { FilaTarea } from '../components/FilaTarea';
+import { AtajosFinanzas } from '../components/NavFinanzas';
 import { FormHabito, FormMovimiento, FormPlan, FormTarea, IconoHabito } from '../components/formularios';
 import { borrar, conAviso, crear, useTabla } from '../lib/datos';
 import { DIAS_LETRA, fechaCorta, fechaLarga, hoyIso, inicioMes, iso, lunes, saludo, sumarDias } from '../lib/fechas';
@@ -303,6 +304,7 @@ export default function Inicio() {
 
       {/* Dinero */}
       <Seccion titulo="Tu dinero" icono={Wallet} a="/finanzas" texto="Finanzas">
+        <div className="-mx-1 mb-4"><AtajosFinanzas sin="/finanzas" /></div>
         <div className="flex items-end justify-between gap-3">
           <div>
             <div className="text-[13px] text-suave">Saldo en cuentas</div>

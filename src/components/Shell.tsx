@@ -10,6 +10,7 @@ import { hoyIso } from '../lib/fechas';
 import type { Recordatorio } from '../lib/tipos';
 import { FormHabito, FormMovimiento, FormPlan, FormTarea } from './formularios';
 import { useAvisos } from '../lib/avisos';
+import { PestanasFinanzas, SECCIONES_FINANZAS } from './NavFinanzas';
 
 const secciones: { titulo: string; items: { a: string; t: string; i: LucideIcon; sub?: { a: string; t: string }[] }[] }[] = [
   { titulo: 'Principal', items: [
@@ -19,10 +20,7 @@ const secciones: { titulo: string; items: { a: string; t: string; i: LucideIcon;
     { a: '/habitos', t: 'Hábitos', i: Flame },
   ] },
   { titulo: 'Tu vida', items: [
-    { a: '/finanzas', t: 'Finanzas', i: Wallet, sub: [
-      { a: '/finanzas/movimientos', t: 'Movimientos' }, { a: '/finanzas/presupuesto', t: 'Presupuesto' },
-      { a: '/finanzas/fijos', t: 'Gastos fijos' }, { a: '/finanzas/historial', t: 'Historial' },
-    ] },
+    { a: '/finanzas', t: 'Finanzas', i: Wallet, sub: SECCIONES_FINANZAS.slice(1).map(({ a, t }) => ({ a, t })) },
     { a: '/evolucion', t: 'Mi evolución', i: Activity },
   ] },
   { titulo: 'Inteligencia', items: [{ a: '/ia', t: 'Asistente IA', i: Sparkles }] },
@@ -99,7 +97,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl px-4 pb-44 pt-5">{children}</main>
+      <main className="mx-auto max-w-2xl px-4 pb-44 pt-5">{loc.pathname.startsWith('/finanzas') && <PestanasFinanzas />}{children}</main>
 
       {/* Botón + */}
       {loc.pathname !== '/ia' && <button onClick={() => setCrear(true)} aria-label="Crear"
@@ -137,8 +135,8 @@ export default function Shell({ children }: { children: ReactNode }) {
                       <NavLink to={a} end={a === '/' || !!sub} className={({ isActive }) => `flex items-center gap-3.5 rounded-2xl px-3 py-3 text-[16px] font-medium ${isActive ? 'bg-acento-500/15 text-texto shadow-[inset_3px_0_0_rgb(var(--acento-400))]' : 'text-suave hover:text-texto'}`}>
                         <I className="h-[22px] w-[22px]" strokeWidth={1.7} />{t}
                       </NavLink>
-                      {sub && loc.pathname.startsWith('/finanzas') && sub.map((x) => (
-                        <NavLink key={x.a} to={x.a} className={({ isActive }) => `block rounded-lg py-2 pl-12 text-[15px] ${isActive ? 'text-acento-400' : 'text-suave hover:text-texto'}`}>{x.t}</NavLink>
+                      {sub && sub.map((x) => (
+                        <NavLink key={x.a} to={x.a} className={({ isActive }) => `block rounded-lg py-1.5 pl-12 text-[15px] ${isActive ? 'font-semibold text-acento-400' : 'text-suave hover:text-texto'}`}>{x.t}</NavLink>
                       ))}
                     </div>
                   ))}
