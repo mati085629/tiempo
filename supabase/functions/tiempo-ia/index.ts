@@ -90,14 +90,25 @@ Deno.serve(async (req) => {
 
     if (!Deno.env.get('GEMINI_API_KEY')) return json({ error: 'Falta el secreto GEMINI_API_KEY en Supabase' }, 500);
     const ai = new GoogleGenAI({ apiKey: Deno.env.get('GEMINI_API_KEY') });
-    const r = await ai.models.generateContent({
-      model: Deno.env.get('GEMINI_MODEL') ?? 'gemini-3.8-flash',
+    const pedido = {
       contents: [
         ...previos,
         { role: 'user', parts: [{ text: `Contexto (JSON):\n${JSON.stringify(contexto)}\n\nMensaje de Mati: ${mensaje}` }] },
       ],
       config: { systemInstruction: SISTEMA, responseMimeType: 'application/json', responseJsonSchema: ESQUEMA },
-    });
+    };
+    // Si un modelo está saturado (503) o sin cupo (429), prueba con el siguiente.
+    const modelos = [...new Set([Deno.env.get('GEMINI_MODEL') ?? 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'])];
+    let r: Awaited<ReturnType<typeof ai.models.generateContent>> | undefined;
+    let ultimoError: unknown;
+    for (const model of modelos) {
+      try { r = await ai.models.generateContent({ model, ...pedido }); break; } catch (e) {
+        ultimoError = e;
+        const texto = String((e as Error).message ?? e);
+        if (!/503|429|404|UNAVAILABLE|RESOURCE_EXHAUSTED|NOT_FOUND|high demand|overloaded/i.test(texto)) throw e;
+      }
+    }
+    if (!r) return json({ error: 'Gemini está muy ocupado en este momento. Intenta de nuevo en un minuto.', detalle: String(ultimoError) }, 503);
 
     const salida = JSON.parse(r.text ?? '{}');
     if (typeof salida.respuesta !== 'string') return json({ respuesta: 'No pude responder esta vez. Intenta de nuevo.', acciones: [] });

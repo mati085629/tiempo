@@ -55,6 +55,7 @@ export default function IA() {
         const t = await ctx.text().catch(() => '');
         detalle = `${ctx.status} ${t || detalle}`.trim();
       }
+      if (/ocupado|503|high demand|UNAVAILABLE/i.test(detalle)) { setError('Gemini está muy ocupado en este momento. Intenta de nuevo en un minuto.'); return; }
       setError(`El asistente no respondió. Detalle: ${detalle || 'sin detalle'}`);
       return;
     }
