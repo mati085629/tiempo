@@ -1,0 +1,10 @@
+// Publicación en Cloudflare Workers (archivos estáticos de dist/).
+// "single-page-application" hace que rutas como /finanzas/presupuesto carguen la app.
+{
+  "name": "tiempo",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

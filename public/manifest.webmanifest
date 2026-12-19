@@ -1,0 +1,10 @@
+{
+  "name": "Tiempo",
+  "short_name": "Tiempo",
+  "description": "Organiza tu horario, hábitos y finanzas.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090e",
+  "theme_color": "#09090e",
+  "icons": [{ "src": "/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

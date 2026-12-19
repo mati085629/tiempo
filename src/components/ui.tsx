@@ -1,0 +1,161 @@
+import { useEffect, type ReactNode } from 'react';
+import { Loader2, X, type LucideIcon } from 'lucide-react';
+
+export function Encabezado({ icono: Icono, titulo, sub, accion }: { icono?: LucideIcon; titulo: ReactNode; sub?: ReactNode; accion?: ReactNode }) {
+  return (
+    <div className="mb-5 flex items-start justify-between gap-3 animate-entrar">
+      <div className="min-w-0">
+        <h1 className="flex items-center gap-2.5 text-[28px] font-bold leading-tight tracking-tight">
+          {Icono && <Icono className="h-7 w-7 shrink-0 text-morado-400" strokeWidth={2} />}
+          {titulo}
+        </h1>
+        {sub && <p className="mt-1 text-[15px] text-suave">{sub}</p>}
+      </div>
+      {accion && <div className="shrink-0 pt-1">{accion}</div>}
+    </div>
+  );
+}
+
+export function Tarjeta({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <section className={`card p-5 ${className}`}>{children}</section>;
+}
+
+export function TituloTarjeta({ icono: Icono, titulo, sub, accion }: { icono?: LucideIcon; titulo: ReactNode; sub?: ReactNode; accion?: ReactNode }) {
+  return (
+    <div className="mb-4 flex items-start gap-3">
+      {Icono && (
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-morado-500/15 text-morado-400">
+          <Icono className="h-[18px] w-[18px]" />
+        </div>
+      )}
+      <div className="min-w-0 flex-1">
+        <h2 className="text-[17px] font-semibold leading-tight">{titulo}</h2>
+        {sub && <p className="mt-0.5 text-sm text-suave">{sub}</p>}
+      </div>
+      {accion}
+    </div>
+  );
+}
+
+export function Hoja({ abierta, cerrar, titulo, sub, children }: { abierta: boolean; cerrar: () => void; titulo: string; sub?: ReactNode; children: ReactNode }) {
+  useEffect(() => {
+    if (!abierta) return;
+    const f = (e: KeyboardEvent) => e.key === 'Escape' && cerrar();
+    window.addEventListener('keydown', f);
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', f); document.body.style.overflow = ''; };
+  }, [abierta, cerrar]);
+  if (!abierta) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={cerrar} />
+      <div className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-borde bg-tarjeta p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] animate-subir sm:rounded-3xl">
+        <button onClick={cerrar} className="btn-icono absolute right-4 top-4" aria-label="Cerrar"><X className="h-5 w-5" /></button>
+        <h2 className="text-center text-xl font-semibold">{titulo}</h2>
+        {sub && <p className="mt-1 text-center text-suave">{sub}</p>}
+        <div className="mt-5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function Campo({ etiqueta, children, ayuda }: { etiqueta: string; children: ReactNode; ayuda?: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="text-[15px] font-medium">{etiqueta}</span>
+      <div className="mt-1.5">{children}</div>
+      {ayuda && <span className="mt-1 block text-xs text-tenue">{ayuda}</span>}
+    </label>
+  );
+}
+
+export function Vacio({ icono: Icono, titulo, texto, accion }: { icono: LucideIcon; titulo: string; texto?: string; accion?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center px-6 py-14 text-center animate-entrar">
+      <div className="grid h-24 w-24 place-items-center rounded-3xl bg-morado-500/10 text-morado-400">
+        <Icono className="h-10 w-10" />
+      </div>
+      <h3 className="mt-5 text-xl font-semibold">{titulo}</h3>
+      {texto && <p className="mt-2 max-w-xs text-suave">{texto}</p>}
+      {accion && <div className="mt-5">{accion}</div>}
+    </div>
+  );
+}
+
+export function Barra({ valor, color = 'bg-emerald-500', className = '' }: { valor: number; color?: string; className?: string }) {
+  return (
+    <div className={`h-2 w-full overflow-hidden rounded-full bg-tarjeta2 ${className}`}>
+      <div className={`h-full rounded-full transition-all ${color}`} style={{ width: `${Math.max(0, Math.min(100, valor))}%` }} />
+    </div>
+  );
+}
+
+export function Cargando() {
+  return (
+    <div className="flex justify-center py-16 text-tenue"><Loader2 className="h-6 w-6 animate-spin" /></div>
+  );
+}
+
+export function Segmentado<T extends string>({ valor, opciones, cambiar }: { valor: T; opciones: { v: T; t: string }[]; cambiar: (v: T) => void }) {
+  return (
+    <div className="grid rounded-full border border-borde bg-tarjeta p-1" style={{ gridTemplateColumns: `repeat(${opciones.length}, 1fr)` }}>
+      {opciones.map((o) => (
+        <button key={o.v} onClick={() => cambiar(o.v)} className={`rounded-full py-2 text-[15px] font-medium transition ${valor === o.v ? 'bg-fondo text-texto shadow' : 'text-suave'}`}>
+          {o.t}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Chips<T extends string>({ valor, opciones, cambiar }: { valor: T; opciones: { v: T; t: string }[]; cambiar: (v: T) => void }) {
+  return (
+    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      {opciones.map((o) => (
+        <button key={o.v} onClick={() => cambiar(o.v)} className={`shrink-0 ${valor === o.v ? 'chip-activo' : 'chip'}`}>{o.t}</button>
+      ))}
+    </div>
+  );
+}
+
+const tonos = {
+  verde: 'border-emerald-500/40 bg-emerald-500/[0.07] text-emerald-400',
+  rojo: 'border-red-500/40 bg-red-500/[0.07] text-red-400',
+  neutro: 'border-borde bg-tarjeta text-suave',
+};
+
+export function TarjetaMonto({ icono: Icono, titulo, valor, tono, pie, colorValor }: { icono: LucideIcon; titulo: string; valor: string; tono: keyof typeof tonos; pie?: ReactNode; colorValor?: string }) {
+  return (
+    <div className={`rounded-2xl border p-5 ${tonos[tono]}`}>
+      <div className="flex items-center gap-2 text-[15px]"><Icono className="h-4 w-4" />{titulo}</div>
+      <div className={`mt-1.5 font-titulo text-[32px] font-bold leading-none num ${colorValor ?? ''}`}>{valor}</div>
+      {pie && <div className="mt-2.5 text-sm text-suave">{pie}</div>}
+    </div>
+  );
+}
+
+export function Dato({ etiqueta, valor, color = '' }: { etiqueta: string; valor: ReactNode; color?: string }) {
+  return (
+    <div className="rounded-xl border border-borde bg-tarjeta px-3.5 py-3">
+      <div className="etiqueta !tracking-wider">{etiqueta}</div>
+      <div className={`mt-1 text-lg font-semibold num ${color}`}>{valor}</div>
+    </div>
+  );
+}
+
+export function Punto({ color }: { color: string }) {
+  return <span className="inline-block h-3 w-3 shrink-0 rounded-full" style={{ background: color }} />;
+}
+
+export const COLORES = ['#8b5cf6', '#3b82f6', '#10b981', '#14b8a6', '#f59e0b', '#f97316', '#ef4444', '#ec4899', '#6b7280'];
+
+export function SelectorColor({ valor, cambiar }: { valor: string; cambiar: (c: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {COLORES.map((c) => (
+        <button key={c} type="button" onClick={() => cambiar(c)} aria-label={`Color ${c}`}
+          className={`h-8 w-8 rounded-full transition ${valor === c ? 'ring-2 ring-texto ring-offset-2 ring-offset-tarjeta' : ''}`} style={{ background: c }} />
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,35 @@
+# Tiempo · Organiza, progresa
+
+App personal de Mati para el horario de la universidad, hábitos, tareas y finanzas (en pesos colombianos).
+
+**Módulos:** Inicio · Calendario semanal · Tareas · Hábitos · Finanzas (resumen, movimientos, presupuesto mensual y semanal con arrastre, gastos fijos, historial, metas, cuentas, categorías) · Mi evolución · Asistente IA · Mercado · Notas · Recordatorios · Revisión semanal · Configuración · Buscador. Modo oscuro y claro. Se instala en el celular como app («Agregar a pantalla de inicio»).
+
+## Stack
+
+Vite + React 18 + TypeScript + Tailwind. Base de datos en un proyecto propio de Supabase (cuenta aparte, plan gratis). Todas las tablas empiezan por `tiempo_` y cada fila solo la ve su dueño (RLS `user_id = auth.uid()`).
+
+## Poner en marcha (una sola vez)
+
+1. **Base de datos:** en Supabase → SQL Editor, pegar y ejecutar `supabase/migrations/20261218200000_tiempo.sql`.
+2. **Claves públicas:** poner la Project URL y la Publishable key en `.env.production` y `.env.development`.
+3. **Asistente IA (opcional):** publicar `supabase/functions/tiempo-ia` (Supabase → Edge Functions → Deploy, o `npx supabase functions deploy tiempo-ia`) y agregar el secreto `ANTHROPIC_API_KEY`. Sin esto, todo funciona menos el chat.
+4. **Login:** en Supabase → Authentication → URL Configuration, agregar la URL publicada en Redirect URLs.
+
+## Comandos
+
+```bash
+npm install
+npm run dev     # app local
+npm test        # pruebas de los cálculos del presupuesto
+npm run build   # revisa tipos y arma dist/
+```
+
+## Publicar
+
+Cloudflare Workers conectado a la rama `main`: build command `npm run build`, deploy command `npx wrangler deploy` (lee `wrangler.jsonc`, que publica `dist`).
+
+## Reglas del presupuesto
+
+- Presupuesto mensual por categoría. «Proyección al cierre» = gastado ÷ día de hoy × días del mes.
+- Vista semanal: semanas de lunes a domingo recortadas al mes. Base = mensual ÷ número de semanas. Lo que no se gasta pasa a la semana siguiente (arrastre); si te pasas, se resta.
+- Gastos fijos van aparte del presupuesto; al marcarlos pagados se registra el gasto en Movimientos.
