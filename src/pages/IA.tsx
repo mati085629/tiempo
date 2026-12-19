@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Check, Loader2, Send, Sparkles, Trash2 } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { avisarCambio, useTabla } from '../lib/datos';
 import { supabase } from '../lib/supabase';
 import { hoyIso } from '../lib/fechas';
@@ -30,6 +31,15 @@ export default function IA() {
   const [acciones, setAcciones] = useState<AccionIA[]>([]);
   const [error, setError] = useState<string | null>(null);
   const fin = useRef<HTMLDivElement>(null);
+
+  // Si llega una pregunta desde Inicio, la manda una sola vez.
+  const loc = useLocation();
+  const nav = useNavigate();
+  useEffect(() => {
+    const m = (loc.state as { mensaje?: string } | null)?.mensaje;
+    if (m) { nav('/ia', { replace: true, state: null }); enviar(m); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => { fin.current?.scrollIntoView({ behavior: 'smooth' }); }, [filas.length, pensando]);
 
