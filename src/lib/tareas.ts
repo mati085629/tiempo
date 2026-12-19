@@ -22,3 +22,16 @@ export function siguienteFecha(t: Tarea): string | null {
   if (t.recurrencia === 'semanal') return iso(sumarDias(base, 7));
   return iso(new Date(base.getFullYear(), base.getMonth() + 1, base.getDate()));
 }
+
+export type GrupoTarea = 'vencidas' | 'hoy' | 'manana' | 'semana' | 'despues' | 'sinfecha';
+export const GRUPOS: { v: GrupoTarea; t: string }[] = [
+  { v: 'vencidas', t: 'Vencidas' }, { v: 'hoy', t: 'Hoy' }, { v: 'manana', t: 'Mañana' },
+  { v: 'semana', t: 'Próximos 7 días' }, { v: 'despues', t: 'Más adelante' }, { v: 'sinfecha', t: 'Sin fecha' },
+];
+
+/** En qué grupo de la lista va una tarea según su fecha. */
+export function grupoTarea(t: Tarea, hoy = new Date()): GrupoTarea {
+  if (!t.fecha) return 'sinfecha';
+  const dias = Math.round((deIso(t.fecha).getTime() - deIso(iso(hoy)).getTime()) / 86400000);
+  return dias < 0 ? 'vencidas' : dias === 0 ? 'hoy' : dias === 1 ? 'manana' : dias <= 7 ? 'semana' : 'despues';
+}

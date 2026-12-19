@@ -35,3 +35,20 @@ export function diasTexto(dias: number[]): string {
   const L = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
   return [1, 2, 3, 4, 5, 6, 0].filter((d) => dias.includes(d)).map((d) => L[d]).join(' ');
 }
+
+/** % cumplido de cada día de las últimas `semanas` semanas, en columnas de lunes a domingo.
+ *  Devuelve null para días futuros o sin hábitos programados. */
+export function mapaHabitos(habitos: Habito[], regs: RegistroHabito[], semanas = 12, hoy = new Date()): (number | null)[][] {
+  const hechos = new Set(regs.map((r) => `${r.habito_id}|${r.fecha}`));
+  const dow = (hoy.getDay() + 6) % 7; // 0 = lunes
+  const inicio = sumarDias(hoy, -dow - (semanas - 1) * 7);
+  const hoyIso = iso(hoy);
+  return Array.from({ length: semanas }, (_, s) => Array.from({ length: 7 }, (_, d) => {
+    const dia = sumarDias(inicio, s * 7 + d);
+    const f = iso(dia);
+    if (f > hoyIso) return null;
+    const tocan = habitos.filter((h) => !h.pausado && h.dias.includes(dia.getDay()));
+    if (!tocan.length) return null;
+    return Math.round((tocan.filter((h) => hechos.has(`${h.id}|${f}`)).length / tocan.length) * 100);
+  }));
+}
