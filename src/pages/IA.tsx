@@ -38,7 +38,7 @@ export default function IA() {
     setTexto(''); setError(null); setPendiente(msg); setPensando(true); setAcciones([]);
     const { data, error: err } = await supabase.functions.invoke('tiempo-ia', { body: { mensaje: msg, hoy: hoyIso() } });
     setPensando(false); setPendiente(null);
-    if (err || data?.error) { setError('El asistente no respondió. Revisa que la función tiempo-ia esté publicada y tenga la clave de Anthropic.'); return; }
+    if (err || data?.error) { setError('El asistente no respondió. Revisa que la función tiempo-ia esté publicada y tenga la clave de Gemini.'); return; }
     setAcciones(data.acciones ?? []);
     avisarCambio('ia_mensajes');
   }

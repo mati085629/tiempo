@@ -1,10 +1,11 @@
 // Asistente IA de Tiempo. Recibe el mensaje del usuario, arma el contexto con sus datos
-// (agenda, tareas, hábitos, finanzas del mes) y le pide a Claude una respuesta y, si aplica,
+// (agenda, tareas, hábitos, finanzas del mes) y le pide a Gemini una respuesta y, si aplica,
 // acciones propuestas (crear bloques, tareas, recordatorios, movimientos, hábitos o borrar bloques).
 // Las acciones NO se ejecutan aquí: la app las muestra y el usuario las confirma con un botón.
 //
-// Secreto necesario: ANTHROPIC_API_KEY (Supabase → Edge Functions → Secrets).
-import Anthropic from 'npm:@anthropic-ai/sdk';
+// Usa Gemini (Google AI Studio). Secreto necesario: GEMINI_API_KEY (Supabase → Edge Functions → Secrets).
+// Opcional: GEMINI_MODEL para cambiar de modelo sin tocar el código.
+import { GoogleGenAI } from 'npm:@google/genai@^3.12.0';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const cors = {
@@ -83,28 +84,23 @@ Deno.serve(async (req) => {
       movimientos_del_mes: movs.data?.map((m) => ({ ...m, categoria: nombreCat.get(m.categoria_id) })),
     };
 
-    const previos = (historial.data ?? []).reverse().map((m) => ({ role: m.rol === 'usuario' ? 'user' as const : 'assistant' as const, content: m.contenido }));
-    // La API pide que la conversación empiece con el usuario.
+    const previos = (historial.data ?? []).reverse().map((m) => ({ role: m.rol === 'usuario' ? 'user' : 'model', parts: [{ text: m.contenido }] }));
+    // La conversación debe empezar con el usuario.
     while (previos.length && previos[0].role !== 'user') previos.shift();
 
-    const client = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
-    const r = await client.beta.messages.create({
-      model: 'claude-opus-5-5',
-      max_tokens: 16000,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: ESQUEMA } },
-      system: SISTEMA,
-      messages: [
+    const ai = new GoogleGenAI({ apiKey: Deno.env.get('GEMINI_API_KEY') });
+    const r = await ai.models.generateContent({
+      model: Deno.env.get('GEMINI_MODEL') ?? 'gemini-3.8-flash',
+      contents: [
         ...previos,
-        { role: 'user', content: `Contexto (JSON):\n${JSON.stringify(contexto)}\n\nMensaje de Mati: ${mensaje}` },
+        { role: 'user', parts: [{ text: `Contexto (JSON):\n${JSON.stringify(contexto)}\n\nMensaje de Mati: ${mensaje}` }] },
       ],
-    } as never) as Anthropic.Beta.BetaMessage;
+      config: { systemInstruction: SISTEMA, responseMimeType: 'application/json', responseJsonSchema: ESQUEMA },
+    });
 
-    if (r.stop_reason === 'refusal') return json({ respuesta: 'No puedo ayudar con eso. Prueba a decirlo de otra forma.', acciones: [] });
-    const texto = r.content.find((b) => b.type === 'text');
-    const salida = JSON.parse(texto && 'text' in texto ? texto.text : '{}');
-
+    const salida = JSON.parse(r.text ?? '{}');
+    if (typeof salida.respuesta !== 'string') return json({ respuesta: 'No pude responder esta vez. Intenta de nuevo.', acciones: [] });
+    salida.acciones ??= [];
     await sb.from('tiempo_ia_mensajes').insert([
       { rol: 'usuario', contenido: mensaje },
       { rol: 'asistente', contenido: salida.respuesta ?? '' },

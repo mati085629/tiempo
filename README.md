@@ -12,7 +12,7 @@ Vite + React 18 + TypeScript + Tailwind. Base de datos en un proyecto propio de 
 
 1. **Base de datos:** en Supabase → SQL Editor, pegar y ejecutar `supabase/migrations/20261218200000_tiempo.sql`.
 2. **Claves públicas:** poner la Project URL y la Publishable key en `.env.production` y `.env.development`.
-3. **Asistente IA (opcional):** publicar `supabase/functions/tiempo-ia` (Supabase → Edge Functions → Deploy, o `npx supabase functions deploy tiempo-ia`) y agregar el secreto `ANTHROPIC_API_KEY`. Sin esto, todo funciona menos el chat.
+3. **Asistente IA (opcional):** publicar `supabase/functions/tiempo-ia` (Supabase → Edge Functions → Deploy, o `npx supabase functions deploy tiempo-ia`) y agregar el secreto `GEMINI_API_KEY` (clave gratis de Google AI Studio: https://aistudio.google.com/apikey). Sin esto, todo funciona menos el chat.
 4. **Login:** en Supabase → Authentication → URL Configuration, agregar la URL publicada en Redirect URLs.
 
 ## Comandos
