@@ -32,7 +32,7 @@ export default function GastosFijos() {
     const dia = Math.min(g.dia, diasDelMes(hoy));
     const fecha = `${mes.slice(0, 8)}${pad(Math.min(dia, hoy.getDate()))}`;
     const mov = await crear<Movimiento>('movimientos', {
-      tipo: 'gasto', monto: g.monto, descripcion: g.nombre, categoria_id: g.categoria_id, cuenta_id: cuentas[0]?.id ?? null, fecha, gasto_fijo_id: g.id,
+      tipo: 'gasto', monto: g.monto, descripcion: g.nombre, categoria_id: g.categoria_id, cuenta_id: g.cuenta_id ?? cuentas[0]?.id ?? null, fecha, gasto_fijo_id: g.id,
     });
     await crear('gastos_fijos_pagos', { gasto_fijo_id: g.id, mes, movimiento_id: mov.id });
   });
@@ -69,7 +69,8 @@ export default function GastosFijos() {
                 </button>
                 <div className="min-w-0 flex-1">
                   <div className={`truncate text-[17px] font-medium ${p ? 'text-suave line-through' : ''}`}>{g.nombre}</div>
-                  <div className={`whitespace-nowrap text-sm ${e === 'venció' ? 'text-red-400' : 'text-suave'}`}>Día {g.dia} · {e}</div>
+                  <div className={`flex items-center gap-1.5 whitespace-nowrap text-sm ${e === 'venció' ? 'text-red-400' : 'text-suave'}`}>Día {g.dia} · {e}
+                    {g.automatico && <span className="rounded-full bg-acento-400/15 px-1.5 py-0.5 text-[10px] font-bold text-acento-400">AUTO</span>}</div>
                 </div>
                 <span className="font-semibold num">{pesos(g.monto)}</span>
                 <button onClick={() => { setEditar(g); setForm(true); }} className="btn-icono !h-8 !w-8" aria-label="Editar"><Pencil className="h-4 w-4" /></button>
@@ -79,7 +80,7 @@ export default function GastosFijos() {
           })}
         </ul>
       )}
-      <p className="mt-4 text-sm text-tenue">Al marcar un gasto fijo como pagado se registra el gasto en Movimientos automáticamente.</p>
+      <p className="mt-4 text-sm text-tenue">Al marcar un gasto fijo como pagado se registra el gasto en Movimientos. Los que tienen <b className="text-acento-400">AUTO</b> se registran solos el día de pago.</p>
       <FormGastoFijo abierta={form} cerrar={() => setForm(false)} editar={editar} />
     </>
   );

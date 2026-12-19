@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase';
 import { DIAS_LETRA, hoyIso, iso, inicioMes, minutos } from '../lib/fechas';
 import { masMinutos } from '../lib/agenda';
 import { leerMonto, pesos } from '../lib/formato';
-import type { Bloque, Categoria, Cuenta, GastoFijo, Habito, Meta, Movimiento, Tarea, TipoBloque, TipoMov } from '../lib/tipos';
+import type { Bloque, Categoria, Cuenta, GastoFijo, Habito, Meta, Movimiento, Tarea, TipoBloque, TipoMov, Transferencia } from '../lib/tipos';
 
 function useEnviar(cerrar: () => void) {
   const [guardando, setGuardando] = useState(false);
@@ -400,19 +400,26 @@ export function FormPlan({ abierta, cerrar, fecha, editar, horaInicial, tipoInic
 // ───────────── Gasto fijo ─────────────
 export function FormGastoFijo({ abierta, cerrar, editar }: { abierta: boolean; cerrar: () => void; editar?: GastoFijo | null }) {
   const { filas: categorias } = useTabla<Categoria>('categorias', { orden: ['nombre', true] });
+  const { filas: cuentas } = useTabla<Cuenta>('cuentas', { orden: ['orden', true] });
   const [nombre, setNombre] = useState('');
   const [monto, setMonto] = useState('');
   const [dia, setDia] = useState('1');
   const [categoria, setCategoria] = useState('');
+  const [automatico, setAutomatico] = useState(false);
+  const [cuenta, setCuenta] = useState('');
   const { guardando, enviar } = useEnviar(cerrar);
   useEffect(() => {
     if (!abierta) return;
     setNombre(editar?.nombre ?? ''); setMonto(editar ? String(editar.monto) : ''); setDia(String(editar?.dia ?? 1)); setCategoria(editar?.categoria_id ?? '');
+    setAutomatico(!!editar?.automatico); setCuenta(editar?.cuenta_id ?? '');
   }, [abierta, editar]);
   return (
     <Hoja abierta={abierta} cerrar={cerrar} titulo={editar ? 'Editar gasto fijo' : 'Nuevo gasto fijo'}>
       <form className="space-y-4" onSubmit={enviar(async () => {
-        const fila = { nombre: nombre.trim(), monto: leerMonto(monto), dia: Math.min(31, Math.max(1, Number(dia) || 1)), categoria_id: categoria || null };
+        const fila: Partial<GastoFijo> = { nombre: nombre.trim(), monto: leerMonto(monto), dia: Math.min(31, Math.max(1, Number(dia) || 1)), categoria_id: categoria || null };
+        // Los campos nuevos solo se mandan si se usan (así funciona aunque falte la actualización de la base).
+        if (automatico || editar?.automatico) fila.automatico = automatico;
+        if (cuenta || editar?.cuenta_id) fila.cuenta_id = cuenta || null;
         if (editar) await actualizar<GastoFijo>('gastos_fijos', editar.id, fila);
         else await crear<GastoFijo>('gastos_fijos', fila);
       })}>
@@ -427,6 +434,13 @@ export function FormGastoFijo({ abierta, cerrar, editar }: { abierta: boolean; c
             </select>
           </Campo>
         </div>
+        <Campo etiqueta="Se paga desde">
+          <select className="input" value={cuenta} onChange={(e) => setCuenta(e.target.value)}>
+            <option value="">{cuentas[0] ? `${cuentas[0].nombre} (principal)` : 'Cuenta principal'}</option>
+            {cuentas.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+          </select>
+        </Campo>
+        <Interruptor titulo="Registrar solo cada mes" sub={automatico ? `El día ${Math.min(31, Math.max(1, Number(dia) || 1))} se anota el gasto sin que hagas nada` : 'Tú lo marcas como pagado'} valor={automatico} cambiar={setAutomatico} />
         <Botones cerrar={cerrar} guardando={guardando} />
       </form>
     </Hoja>
@@ -435,22 +449,26 @@ export function FormGastoFijo({ abierta, cerrar, editar }: { abierta: boolean; c
 
 // ───────────── Meta ─────────────
 export function FormMeta({ abierta, cerrar, editar }: { abierta: boolean; cerrar: () => void; editar?: Meta | null }) {
+  const { filas: categorias } = useTabla<Categoria>('categorias', { orden: ['nombre', true] });
   const [nombre, setNombre] = useState('');
   const [objetivo, setObjetivo] = useState('');
   const [ahorrado, setAhorrado] = useState('');
   const [fecha, setFecha] = useState('');
   const [color, setColor] = useState('#10b981');
+  const [categoria, setCategoria] = useState('');
   const { guardando, enviar } = useEnviar(cerrar);
   useEffect(() => {
     if (!abierta) return;
     setNombre(editar?.nombre ?? ''); setObjetivo(editar ? String(editar.objetivo) : ''); setAhorrado(editar ? String(editar.ahorrado) : '');
     setFecha(editar?.fecha_limite ?? ''); setColor(editar?.color ?? '#10b981');
-  }, [abierta, editar]);
+    setCategoria(editar ? editar.categoria_id ?? '' : categorias.find((c) => c.tipo === 'gasto' && c.nombre.toLowerCase() === 'ahorro')?.id ?? '');
+  }, [abierta, editar]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Hoja abierta={abierta} cerrar={cerrar} titulo={editar ? 'Editar meta' : 'Nueva meta'}>
       <form className="space-y-4" onSubmit={enviar(async () => {
-        const fila = { nombre: nombre.trim(), objetivo: leerMonto(objetivo), ahorrado: leerMonto(ahorrado), fecha_limite: fecha || null, color };
-        if (fila.objetivo <= 0) throw new Error('El objetivo debe ser mayor a cero.');
+        const fila: Partial<Meta> = { nombre: nombre.trim(), objetivo: leerMonto(objetivo), ahorrado: leerMonto(ahorrado), fecha_limite: fecha || null, color };
+        if (categoria || editar?.categoria_id) fila.categoria_id = categoria || null;
+        if (fila.objetivo! <= 0) throw new Error('El objetivo debe ser mayor a cero.');
         if (editar) await actualizar<Meta>('metas', editar.id, fila);
         else await crear<Meta>('metas', fila);
       })}>
@@ -459,9 +477,56 @@ export function FormMeta({ abierta, cerrar, editar }: { abierta: boolean; cerrar
           <Campo etiqueta="Objetivo"><CampoMonto valor={objetivo} cambiar={setObjetivo} /></Campo>
           <Campo etiqueta="Ya ahorrado"><CampoMonto valor={ahorrado} cambiar={setAhorrado} /></Campo>
         </div>
+        <Campo etiqueta="Se llena sola con" ayuda="Lo que registres en esta categoría desde hoy suma a la meta.">
+          <select className="input" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
+            <option value="">Nada (solo abonos a mano)</option>
+            {categorias.filter((c) => c.tipo === 'gasto').map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+          </select>
+        </Campo>
         <Campo etiqueta="Fecha límite (opcional)"><input type="date" className="input" value={fecha} onChange={(e) => setFecha(e.target.value)} /></Campo>
         <Campo etiqueta="Color"><SelectorColor valor={color} cambiar={setColor} /></Campo>
         <Botones cerrar={cerrar} guardando={guardando} />
+      </form>
+    </Hoja>
+  );
+}
+
+// ───────────── Transferencia entre cuentas ─────────────
+export function FormTransferencia({ abierta, cerrar }: { abierta: boolean; cerrar: () => void }) {
+  const { filas: cuentas } = useTabla<Cuenta>('cuentas', { orden: ['orden', true] });
+  const [monto, setMonto] = useState('');
+  const [origen, setOrigen] = useState('');
+  const [destino, setDestino] = useState('');
+  const [fecha, setFecha] = useState(hoyIso());
+  const [nota, setNota] = useState('');
+  const { guardando, enviar } = useEnviar(cerrar);
+  useEffect(() => {
+    if (!abierta) return;
+    setMonto(''); setNota(''); setFecha(hoyIso());
+    setOrigen(cuentas[0]?.id ?? ''); setDestino(cuentas[1]?.id ?? '');
+  }, [abierta]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <Hoja abierta={abierta} cerrar={cerrar} titulo="Transferir entre cuentas" sub="No cuenta como gasto ni ingreso: solo mueve la plata.">
+      <form className="space-y-4" onSubmit={enviar(async () => {
+        if (!origen || !destino || origen === destino) throw new Error('Elige dos cuentas distintas.');
+        if (leerMonto(monto) <= 0) throw new Error('Pon el monto.');
+        await crear<Transferencia>('transferencias', { monto: leerMonto(monto), origen_id: origen, destino_id: destino, fecha, descripcion: nota.trim() });
+      })}>
+        <CampoMonto valor={monto} cambiar={setMonto} autoFocus />
+        <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+          <Campo etiqueta="Desde">
+            <select className="input" value={origen} onChange={(e) => setOrigen(e.target.value)}>{cuentas.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select>
+          </Campo>
+          <button type="button" onClick={() => { setOrigen(destino); setDestino(origen); }} className="btn-icono mb-1" aria-label="Invertir">⇄</button>
+          <Campo etiqueta="Hacia">
+            <select className="input" value={destino} onChange={(e) => setDestino(e.target.value)}>{cuentas.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select>
+          </Campo>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Campo etiqueta="Fecha"><input type="date" className="input" value={fecha} onChange={(e) => setFecha(e.target.value)} /></Campo>
+          <Campo etiqueta="Nota (opcional)"><input className="input" placeholder="Ej: Retiro cajero" value={nota} onChange={(e) => setNota(e.target.value)} /></Campo>
+        </div>
+        <Botones cerrar={cerrar} guardando={guardando} texto="Transferir" />
       </form>
     </Hoja>
   );

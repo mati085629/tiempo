@@ -26,6 +26,7 @@ const Historial = lazy(() => import('./pages/finanzas/Historial'));
 const Metas = lazy(() => import('./pages/finanzas/Metas'));
 const Cuentas = lazy(() => import('./pages/finanzas/Cuentas'));
 const Categorias = lazy(() => import('./pages/finanzas/Categorias'));
+const Reporte = lazy(() => import('./pages/finanzas/Reporte'));
 
 export default function App() {
   const { sesion, cargando } = useSesion();
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="/finanzas/metas" element={<Metas />} />
           <Route path="/finanzas/cuentas" element={<Cuentas />} />
           <Route path="/finanzas/categorias" element={<Categorias />} />
+          <Route path="/finanzas/reporte" element={<Reporte />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

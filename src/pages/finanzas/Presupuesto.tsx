@@ -8,6 +8,8 @@ import { pesos } from '../../lib/formato';
 import { proyeccionMes, semanaCategoria, semanaDe } from '../../lib/presupuesto';
 import type { Categoria, Presupuesto as P } from '../../lib/tipos';
 import { useMovimientosMes } from './Resumen';
+import { alertasPresupuesto } from '../../lib/finanzas';
+import { AlertasPresupuesto } from '../../components/AlertasPresupuesto';
 
 function colorUso(p: number) {
   return p >= 100 ? 'bg-red-500' : p >= 70 ? 'bg-amber-400' : 'bg-emerald-500';
@@ -57,6 +59,7 @@ export default function Presupuesto() {
         <Vacio icono={Target} titulo="Sin presupuesto este mes" texto="Define cuánto planeas gastar en cada categoría." accion={<button onClick={() => setForm(true)} className="btn-primario">Definir presupuesto</button>} />
       ) : (
         <div className="space-y-4">
+          <AlertasPresupuesto alertas={alertasPresupuesto(presupuestos, movs, categorias)} enlace={false} />
           <Tarjeta>
             <div className="flex justify-between">
               <div>

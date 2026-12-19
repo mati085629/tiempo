@@ -7,9 +7,16 @@ export interface Movimiento {
   categoria_id: string | null; cuenta_id: string | null; gasto_fijo_id: string | null; creado: string;
 }
 export interface Presupuesto { id: string; mes: string; categoria_id: string; monto: number }
-export interface GastoFijo { id: string; nombre: string; monto: number; dia: number; categoria_id: string | null; activo: boolean }
+export interface GastoFijo {
+  id: string; nombre: string; monto: number; dia: number; categoria_id: string | null; activo: boolean;
+  automatico?: boolean; cuenta_id?: string | null;
+}
 export interface PagoFijo { id: string; gasto_fijo_id: string; mes: string; movimiento_id: string | null }
-export interface Meta { id: string; nombre: string; objetivo: number; ahorrado: number; fecha_limite: string | null; color: string }
+export interface Meta {
+  id: string; nombre: string; objetivo: number; ahorrado: number; fecha_limite: string | null; color: string;
+  categoria_id?: string | null; creado?: string;
+}
+export interface Transferencia { id: string; fecha: string; monto: number; origen_id: string; destino_id: string; descripcion: string; creado: string }
 
 export type TipoBloque = 'clase' | 'evento' | 'entreno' | 'tarea' | 'recordatorio' | 'personal';
 export interface Bloque {

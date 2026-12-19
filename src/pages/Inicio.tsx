@@ -12,12 +12,13 @@ import { DIAS_LETRA, fechaCorta, fechaLarga, hoyIso, inicioMes, iso, lunes, salu
 import { pesos } from '../lib/formato';
 import { racha, tocaHoy } from '../lib/habitos';
 import { urgencia } from '../lib/tareas';
-import { totales } from '../lib/finanzas';
+import { alertasPresupuesto, totales } from '../lib/finanzas';
+import { AlertasPresupuesto } from '../components/AlertasPresupuesto';
 import { proyeccionMes } from '../lib/presupuesto';
 import { ahoraYSiguiente, enTiempo, lineaDelDia, proximosFijos } from '../lib/inicio';
 import { useSesion } from '../lib/sesion';
 import type {
-  Bloque, Cuenta, GastoFijo, Habito, Movimiento, PagoFijo, Presupuesto, Recordatorio, RegistroHabito, Tarea, TipoMov,
+  Bloque, Categoria, Cuenta, GastoFijo, Habito, Movimiento, PagoFijo, Presupuesto, Recordatorio, RegistroHabito, Tarea, TipoMov,
 } from '../lib/tipos';
 
 /** Reloj que se actualiza cada minuto, para "ahora" y "lo siguiente". */
@@ -61,6 +62,7 @@ export default function Inicio() {
   const { filas: cuentas } = useTabla<Cuenta>('cuentas');
   const { filas: presupuestos } = useTabla<Presupuesto>('presupuestos', { filtro: (q) => q.eq('mes', mesIso), deps: [mesIso] });
   const { filas: fijos } = useTabla<GastoFijo>('gastos_fijos');
+  const { filas: categorias } = useTabla<Categoria>('categorias');
   const { filas: pagos } = useTabla<PagoFijo>('gastos_fijos_pagos', { filtro: (q) => q.gte('mes', mesIso), deps: [mesIso] });
 
   const [form, setForm] = useState<null | 'tarea' | 'habito' | 'evento' | TipoMov>(null);
@@ -107,6 +109,7 @@ export default function Inicio() {
   const pro = proyeccionMes(tMes.gastos, totalPresupuesto, ahora);
   const gastoDia = semana.map((d) => movs.filter((m) => m.tipo === 'gasto' && m.fecha === iso(d)).reduce((s, m) => s + Number(m.monto), 0));
   const maxDia = Math.max(1, ...gastoDia);
+  const alertas = alertasPresupuesto(presupuestos, movs.filter((m) => m.fecha.startsWith(mesIso.slice(0, 7))), categorias);
   const porPagar = proximosFijos(fijos, pagos, ahora, 10).slice(0, 3);
 
   // ── Puntaje del día ──
@@ -316,6 +319,7 @@ export default function Inicio() {
           </div>
         </div>
 
+        {alertas.length > 0 && <div className="mt-4"><AlertasPresupuesto alertas={alertas.slice(0, 3)} /></div>}
         {totalPresupuesto > 0 ? (
           <Link to="/finanzas/presupuesto" className="mt-4 block rounded-2xl bg-tarjeta2/50 p-3.5">
             <div className="flex justify-between text-[13px]"><span className="text-suave">Presupuesto del mes</span><span className="font-semibold num">{pro.usadoPct}% usado</span></div>
