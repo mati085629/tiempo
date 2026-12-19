@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, ChevronRight, CreditCard, Download, LogOut, Settings, Tags, User } from 'lucide-react';
+import { ChevronRight, CreditCard, Download, LogOut, Settings, Tags, User } from 'lucide-react';
 import { Campo, Encabezado, Tarjeta } from '../components/ui';
+import { Notificaciones } from '../components/Notificaciones';
 import { useSesion } from '../lib/sesion';
 import { supabase } from '../lib/supabase';
 
@@ -11,7 +12,6 @@ export default function Config() {
   const { sesion, salir } = useSesion();
   const [nombre, setNombre] = useState((sesion?.user.user_metadata?.nombre as string | undefined) ?? '');
   const [msg, setMsg] = useState('');
-  const [permiso, setPermiso] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'denied');
 
   async function guardarNombre() {
     const { error } = await supabase.auth.updateUser({ data: { nombre: nombre.trim() } });
@@ -37,13 +37,7 @@ export default function Config() {
           <p className="mt-2 text-sm text-suave">{sesion?.user.email}</p>
           <div className="mt-3 flex items-center gap-3"><button onClick={guardarNombre} className="btn-primario">Guardar</button>{msg && <span className="text-sm text-suave">{msg}</span>}</div>
         </Tarjeta>
-        <Tarjeta>
-          <div className="mb-2 flex items-center gap-2 font-semibold"><Bell className="h-5 w-5 text-acento-400" />Avisos</div>
-          <p className="mb-3 text-sm text-suave">Tiempo te avisa 15 minutos antes de cada clase y a la hora de cada recordatorio mientras la app esté abierta.</p>
-          {permiso === 'granted' ? <p className="text-sm text-emerald-400">Avisos activados.</p> : (
-            <button onClick={async () => setPermiso(await Notification.requestPermission())} className="btn-secundario">Activar avisos</button>
-          )}
-        </Tarjeta>
+        <Notificaciones />
         <div className="card divide-y divide-borde">
           {[{ a: '/finanzas/categorias', t: 'Categorías', i: Tags }, { a: '/finanzas/cuentas', t: 'Cuentas', i: CreditCard }].map(({ a, t, i: I }) => (
             <Link key={a} to={a} className="flex items-center gap-3 px-5 py-4"><I className="h-5 w-5 text-acento-400" /><span className="flex-1">{t}</span><ChevronRight className="h-5 w-5 text-suave" /></Link>

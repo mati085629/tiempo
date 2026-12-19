@@ -10,6 +10,8 @@ import type { Bloque, Categoria, Movimiento, Presupuesto, Recordatorio } from '.
 const avisados = new Set<string>();
 
 function avisar(clave: string, titulo: string, cuerpo: string) {
+  // Si este dispositivo ya recibe notificaciones del servidor, no se duplican aquí.
+  if (localStorage.getItem('tiempo-push-activo')) return;
   if (avisados.has(clave) || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   avisados.add(clave);
   new Notification(titulo, { body: cuerpo, icon: '/icono.svg' });

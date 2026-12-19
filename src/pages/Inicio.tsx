@@ -17,6 +17,7 @@ import { AlertasPresupuesto } from '../components/AlertasPresupuesto';
 import { proyeccionMes } from '../lib/presupuesto';
 import { ahoraYSiguiente, enTiempo, lineaDelDia, proximosFijos } from '../lib/inicio';
 import { useSesion } from '../lib/sesion';
+import { BannerNotificaciones } from '../components/Notificaciones';
 import type {
   Bloque, Categoria, Cuenta, GastoFijo, Habito, Movimiento, PagoFijo, Presupuesto, Recordatorio, RegistroHabito, Tarea, TipoMov,
 } from '../lib/tipos';
@@ -148,6 +149,8 @@ export default function Inicio() {
         </div>
         <Link to="/revision" className="btn-secundario shrink-0 !px-3"><CalendarCheck className="h-4 w-4" />Semana</Link>
       </div>
+
+      <BannerNotificaciones />
 
       {/* Hoy: puntaje + ahora / siguiente */}
       <section className="relative overflow-hidden rounded-[26px] border border-acento-400/30 bg-gradient-to-br from-acento-400/15 via-tarjeta to-cielo/10 p-5 animate-entrar">
