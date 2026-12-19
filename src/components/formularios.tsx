@@ -443,19 +443,23 @@ export function FormCuenta({ abierta, cerrar, editar }: { abierta: boolean; cerr
 }
 
 // ───────────── Categoría ─────────────
-export function FormCategoria({ abierta, cerrar }: { abierta: boolean; cerrar: () => void }) {
+export function FormCategoria({ abierta, cerrar, categoria }: { abierta: boolean; cerrar: () => void; categoria?: Categoria | null }) {
   const [nombre, setNombre] = useState('');
   const [tipo, setTipo] = useState<TipoMov>('gasto');
   const [color, setColor] = useState('#8b5cf6');
   const { guardando, enviar } = useEnviar(cerrar);
-  useEffect(() => { if (abierta) { setNombre(''); setTipo('gasto'); setColor('#8b5cf6'); } }, [abierta]);
+  useEffect(() => {
+    if (abierta) { setNombre(categoria?.nombre ?? ''); setTipo(categoria?.tipo ?? 'gasto'); setColor(categoria?.color ?? '#8b5cf6'); }
+  }, [abierta, categoria]);
   return (
-    <Hoja abierta={abierta} cerrar={cerrar} titulo="Nueva categoría">
-      <form className="space-y-4" onSubmit={enviar(() => crear<Categoria>('categorias', { nombre: nombre.trim(), tipo, color }))}>
+    <Hoja abierta={abierta} cerrar={cerrar} titulo={categoria ? 'Editar categoría' : 'Nueva categoría'}>
+      <form className="space-y-4" onSubmit={enviar(() => categoria
+        ? actualizar<Categoria>('categorias', categoria.id, { nombre: nombre.trim(), tipo, color, protegida: false })
+        : crear<Categoria>('categorias', { nombre: nombre.trim(), tipo, color, protegida: false }))}>
         <Campo etiqueta="Nombre"><input className="input" required autoFocus placeholder="Ej: Lavandería" value={nombre} onChange={(e) => setNombre(e.target.value)} /></Campo>
         <Campo etiqueta="Tipo"><Opciones valor={tipo} cambiar={setTipo} opciones={[{ v: 'gasto', t: 'Gasto' }, { v: 'ingreso', t: 'Ingreso' }]} /></Campo>
         <Campo etiqueta="Color"><SelectorColor valor={color} cambiar={setColor} /></Campo>
-        <Botones cerrar={cerrar} guardando={guardando} texto="Crear" />
+        <Botones cerrar={cerrar} guardando={guardando} texto={categoria ? 'Guardar' : 'Crear'} />
       </form>
     </Hoja>
   );
