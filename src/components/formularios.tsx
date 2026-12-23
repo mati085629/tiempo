@@ -1,13 +1,15 @@
 // Formularios en hoja inferior para crear o editar cada cosa. Se usan desde las pantallas y desde el botón +.
-import { useEffect, useState, type FormEvent } from 'react';
-import { Bell, Book, Brain, CalendarDays, Check, Droplet, Dumbbell, GraduationCap, Heart, ListChecks, Moon, PiggyBank, Plus, Smartphone, Star, X } from 'lucide-react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Bell, Book, Brain, CalendarDays, Check, Droplet, Dumbbell, GraduationCap, Heart, ListChecks, Moon, PiggyBank, Plus, Smartphone, Sparkles, Star, X } from 'lucide-react';
 import { COLORES, Campo, Hoja, SelectorColor } from './ui';
 import { actualizar, avisarCambio, crear, useTabla } from '../lib/datos';
 import { supabase } from '../lib/supabase';
 import { DIAS_LETRA, hoyIso, iso, inicioMes, minutos } from '../lib/fechas';
 import { masMinutos } from '../lib/agenda';
 import { leerMonto, pesos } from '../lib/formato';
-import type { Bloque, Categoria, Cuenta, GastoFijo, Habito, Meta, Movimiento, Tarea, TipoBloque, TipoMov, Transferencia } from '../lib/tipos';
+import { ejemplosDe, yaVinoDelBanco } from '../lib/banco';
+import { sugerirCategoria } from '../lib/categorizar';
+import type { Bloque, Categoria, CorreoBanco, Cuenta, GastoFijo, Habito, Meta, Movimiento, Tarea, TipoBloque, TipoMov, Transferencia } from '../lib/tipos';
 
 function useEnviar(cerrar: () => void) {
   const [guardando, setGuardando] = useState(false);
@@ -47,63 +49,74 @@ function Opciones<T extends string>({ valor, opciones, cambiar }: { valor: T; op
 }
 
 // ───────────── Movimiento ─────────────
-export function FormMovimiento({ abierta, cerrar, editar, tipoInicial = 'gasto' }: { abierta: boolean; cerrar: () => void; editar?: Movimiento | null; tipoInicial?: TipoMov }) {
+type FilaMov = Pick<Movimiento, 'tipo' | 'monto' | 'descripcion' | 'categoria_id' | 'cuenta_id' | 'fecha'>;
+interface PropsMovimiento {
+  abierta: boolean; cerrar: () => void; editar?: Movimiento | null; tipoInicial?: TipoMov;
+  /** Datos ya llenos de un movimiento que todavía no existe (p. ej. de un correo del banco). */
+  inicial?: Partial<FilaMov>;
+  /** Reemplaza el guardado normal. */
+  alGuardar?: (fila: FilaMov) => Promise<unknown>;
+}
+
+// Se monta solo al abrir: así empieza limpio y no carga los movimientos si no hace falta.
+export function FormMovimiento(p: PropsMovimiento) {
+  return p.abierta ? <MovimientoAbierto key={p.editar?.id ?? 'nuevo'} {...p} /> : null;
+}
+
+function MovimientoAbierto({ cerrar, editar, tipoInicial = 'gasto', inicial, alGuardar }: PropsMovimiento) {
   const { filas: categorias } = useTabla<Categoria>('categorias', { orden: ['nombre', true] });
   const { filas: cuentas } = useTabla<Cuenta>('cuentas', { orden: ['orden', true] });
-  const [tipo, setTipo] = useState<TipoMov>(tipoInicial);
-  const [monto, setMonto] = useState('');
-  const [descripcion, setDescripcion] = useState('');
-  const [categoria, setCategoria] = useState('');
-  const [cuenta, setCuenta] = useState('');
-  const [fecha, setFecha] = useState(hoyIso());
+  const { filas: movs } = useTabla<Movimiento>('movimientos', { orden: ['fecha', false] });
+  const { filas: correos } = useTabla<CorreoBanco>('banco_correos', { orden: ['recibido', false] });
+  const base = editar ?? inicial;
+  const [tipo, setTipo] = useState<TipoMov>(base?.tipo ?? tipoInicial);
+  const [monto, setMonto] = useState(base?.monto ? String(base.monto) : '');
+  const [descripcion, setDescripcion] = useState(base?.descripcion ?? '');
+  const [elegida, setElegida] = useState<string | null>(base?.categoria_id ?? null);
+  const [cuenta, setCuenta] = useState<string | null>(base ? base.cuenta_id ?? '' : null);
+  const [fecha, setFecha] = useState(base?.fecha ?? hoyIso());
   const { guardando, enviar } = useEnviar(cerrar);
 
-  useEffect(() => {
-    if (!abierta) return;
-    setTipo(editar?.tipo ?? tipoInicial);
-    setMonto(editar ? String(editar.monto) : '');
-    setDescripcion(editar?.descripcion ?? '');
-    setCategoria(editar?.categoria_id ?? '');
-    setCuenta(editar?.cuenta_id ?? '');
-    setFecha(editar?.fecha ?? hoyIso());
-  }, [abierta, editar, tipoInicial]);
-
   const cats = categorias.filter((c) => c.tipo === tipo);
-  useEffect(() => { if (!cuenta && cuentas[0]) setCuenta(cuentas[0].id); }, [cuentas, cuenta]);
+  const ejemplos = useMemo(() => ejemplosDe(movs, correos), [movs, correos]);
+  // La app sugiere según lo que se escribe; si el usuario toca una categoría, manda la suya.
+  const sugerida = useMemo(() => sugerirCategoria(descripcion, tipo, categorias, ejemplos), [descripcion, tipo, categorias, ejemplos]);
+  const categoria = elegida ?? (editar ? '' : sugerida ?? '');
+  const cuentaFinal = cuenta ?? cuentas[0]?.id ?? '';
 
   return (
-    <Hoja abierta={abierta} cerrar={cerrar} titulo={editar ? 'Editar movimiento' : 'Nuevo movimiento'}>
+    <Hoja abierta cerrar={cerrar} titulo={editar ? 'Editar movimiento' : inicial ? 'Confirmar movimiento' : 'Nuevo movimiento'}>
       <form className="space-y-4" onSubmit={enviar(async () => {
         const n = leerMonto(monto);
         if (n <= 0) throw new Error('Escribe un monto mayor a cero.');
         const cat = categorias.find((c) => c.id === categoria);
-        const fila = { tipo, monto: n, descripcion: descripcion.trim() || cat?.nombre || '', categoria_id: categoria || null, cuenta_id: cuenta || null, fecha };
-        if (editar) await actualizar<Movimiento>('movimientos', editar.id, fila);
-        else await crear<Movimiento>('movimientos', fila);
+        const fila: FilaMov = { tipo, monto: n, descripcion: descripcion.trim() || cat?.nombre || '', categoria_id: categoria || null, cuenta_id: cuentaFinal || null, fecha };
+        if (alGuardar) return alGuardar(fila);
+        if (editar) return actualizar<Movimiento>('movimientos', editar.id, fila);
+        const ya = yaVinoDelBanco(fila, movs, correos);
+        if (ya && !confirm(`Bancolombia ya cargó uno igual: "${ya.descripcion}" por ${pesos(ya.monto)}. ¿Lo anoto de todas formas?`)) return;
+        await crear<Movimiento>('movimientos', fila);
       })}>
         <div className="grid grid-cols-2 rounded-full bg-tarjeta2 p-1">
           {(['gasto', 'ingreso'] as const).map((t) => (
-            <button key={t} type="button" onClick={() => { setTipo(t); setCategoria(''); }}
+            <button key={t} type="button" onClick={() => { setTipo(t); setElegida(null); }}
               className={`rounded-full py-2 font-semibold transition ${tipo === t ? (t === 'gasto' ? 'bg-red-500 text-white' : 'bg-emerald-500 text-white') : 'text-suave'}`}>
               {t === 'gasto' ? 'Gasto' : 'Ingreso'}
             </button>
           ))}
         </div>
         <Campo etiqueta="Monto"><CampoMonto valor={monto} cambiar={setMonto} autoFocus={!editar} /></Campo>
-        <Campo etiqueta="Categoría">
-          <div className="flex flex-wrap gap-2">
-            {cats.map((c) => (
-              <button key={c.id} type="button" onClick={() => setCategoria(c.id)}
-                className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition ${categoria === c.id ? 'border-acento-500 bg-acento-500/20 text-texto' : 'border-borde text-suave'}`}>
-                <span className="h-2 w-2 rounded-full" style={{ background: c.color }} />{c.nombre}
-              </button>
-            ))}
+        <Campo etiqueta="Descripción"><input className="input" placeholder="Ej: Rappi, gasolina, mercado" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} /></Campo>
+        <div>
+          <div className="mb-1.5 flex items-center justify-between text-[15px] font-medium">
+            Categoría
+            {!editar && !elegida && sugerida && <span className="flex items-center gap-1 text-xs font-semibold text-acento-400"><Sparkles className="h-3.5 w-3.5" />Sugerida, puedes cambiarla</span>}
           </div>
-        </Campo>
-        <Campo etiqueta="Descripción"><input className="input" placeholder="Ej: Mercado de la semana" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} /></Campo>
+          <SelectorCategoria categorias={cats} valor={categoria} cambiar={setElegida} />
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <Campo etiqueta="Cuenta">
-            <select className="input" value={cuenta} onChange={(e) => setCuenta(e.target.value)}>
+            <select className="input" value={cuentaFinal} onChange={(e) => setCuenta(e.target.value)}>
               <option value="">Sin cuenta</option>
               {cuentas.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
             </select>
@@ -113,6 +126,19 @@ export function FormMovimiento({ abierta, cerrar, editar, tipoInicial = 'gasto' 
         <Botones cerrar={cerrar} guardando={guardando} />
       </form>
     </Hoja>
+  );
+}
+
+export function SelectorCategoria({ categorias, valor, cambiar }: { categorias: Categoria[]; valor: string; cambiar: (id: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {categorias.map((c) => (
+        <button key={c.id} type="button" onClick={() => cambiar(c.id)} aria-pressed={valor === c.id}
+          className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition ${valor === c.id ? 'border-acento-500 bg-acento-500/20 text-texto' : 'border-borde text-suave'}`}>
+          <span className="h-2 w-2 rounded-full" style={{ background: c.color }} />{c.nombre}
+        </button>
+      ))}
+    </div>
   );
 }
 

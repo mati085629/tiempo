@@ -1,11 +1,12 @@
 // Accesos a todas las secciones de finanzas: barra de pestañas fija y cuadrícula de atajos.
 import { Link, NavLink } from 'react-router-dom';
-import { ArrowLeftRight, BarChart3, CreditCard, History, LayoutDashboard, PiggyBank, ReceiptText, Tags, Target, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, BarChart3, CreditCard, History, Landmark, LayoutDashboard, PiggyBank, ReceiptText, Tags, Target, type LucideIcon } from 'lucide-react';
 
 export const SECCIONES_FINANZAS: { a: string; t: string; corto: string; i: LucideIcon; c: string }[] = [
   { a: '/finanzas', t: 'Resumen', corto: 'Resumen', i: LayoutDashboard, c: 'text-acento-400 bg-acento-400/10' },
   { a: '/finanzas/reporte', t: 'Reporte del mes', corto: 'Reporte', i: BarChart3, c: 'text-rose-400 bg-rose-400/10' },
   { a: '/finanzas/movimientos', t: 'Movimientos', corto: 'Movimientos', i: ArrowLeftRight, c: 'text-sky-400 bg-sky-400/10' },
+  { a: '/finanzas/banco', t: 'Bancolombia', corto: 'Banco', i: Landmark, c: 'text-yellow-400 bg-yellow-400/10' },
   { a: '/finanzas/presupuesto', t: 'Presupuesto', corto: 'Presupuesto', i: Target, c: 'text-violet-400 bg-violet-400/10' },
   { a: '/finanzas/fijos', t: 'Gastos fijos', corto: 'Fijos', i: ReceiptText, c: 'text-amber-400 bg-amber-400/10' },
   { a: '/finanzas/metas', t: 'Metas de ahorro', corto: 'Metas', i: PiggyBank, c: 'text-emerald-400 bg-emerald-400/10' },

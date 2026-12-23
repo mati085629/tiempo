@@ -10,7 +10,7 @@ import { hoyIso } from '../lib/fechas';
 import type { Recordatorio } from '../lib/tipos';
 import { FormHabito, FormMovimiento, FormPlan, FormTarea } from './formularios';
 import { useAvisos } from '../lib/avisos';
-import { useFijosAutomaticos } from '../lib/automatico';
+import { useBancoAutomatico, useFijosAutomaticos } from '../lib/automatico';
 import { PestanasFinanzas, SECCIONES_FINANZAS } from './NavFinanzas';
 
 const secciones: { titulo: string; items: { a: string; t: string; i: LucideIcon; sub?: { a: string; t: string }[] }[] }[] = [
@@ -73,6 +73,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   const loc = useLocation();
   useAvisos();
   useFijosAutomaticos();
+  useBancoAutomatico(sesion?.user.id);
   const nav = useNavigate();
   const hoy = hoyIso();
   const { filas: recordatorios } = useTabla<Recordatorio>('recordatorios', { filtro: (q) => q.eq('fecha', hoy).eq('hecho', false), deps: [hoy] });

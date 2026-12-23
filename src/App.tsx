@@ -20,6 +20,7 @@ const Config = lazy(() => import('./pages/Config'));
 const Buscar = lazy(() => import('./pages/Buscar'));
 const Finanzas = lazy(() => import('./pages/finanzas/Resumen'));
 const Movimientos = lazy(() => import('./pages/finanzas/Movimientos'));
+const Banco = lazy(() => import('./pages/finanzas/Banco'));
 const Presupuesto = lazy(() => import('./pages/finanzas/Presupuesto'));
 const GastosFijos = lazy(() => import('./pages/finanzas/GastosFijos'));
 const Historial = lazy(() => import('./pages/finanzas/Historial'));
@@ -58,6 +59,7 @@ export default function App() {
           <Route path="/buscar" element={<Buscar />} />
           <Route path="/finanzas" element={<Finanzas />} />
           <Route path="/finanzas/movimientos" element={<Movimientos />} />
+          <Route path="/finanzas/banco" element={<Banco />} />
           <Route path="/finanzas/presupuesto" element={<Presupuesto />} />
           <Route path="/finanzas/fijos" element={<GastosFijos />} />
           <Route path="/finanzas/historial" element={<Historial />} />

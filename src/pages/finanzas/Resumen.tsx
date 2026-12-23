@@ -1,3 +1,4 @@
+import { AvisoBanco } from '../../components/AvisoBanco';
 import { AtajosFinanzas } from '../../components/NavFinanzas';
 import { TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { Encabezado, Tarjeta, TarjetaMonto, TituloTarjeta } from '../../components/ui';
@@ -38,6 +39,7 @@ export default function Finanzas() {
   return (
     <>
       <Encabezado icono={Wallet} titulo="Finanzas" sub="Resumen del mes actual." />
+      <AvisoBanco className="mb-4" />
       <section className="card mb-4 p-3"><AtajosFinanzas sin="/finanzas" /></section>
       <ResumenMes movs={filas} mes={hoy} />
     </>

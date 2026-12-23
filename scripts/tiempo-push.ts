@@ -1,15 +1,17 @@
 // Fuente de la función de Supabase `tiempo-push` (notificaciones con la app cerrada).
 // No se edita supabase/functions/tiempo-push/index.ts a mano: se arma con `npm run armar-push`,
-// que junta este archivo con src/lib/notificaciones.ts en un solo archivo para pegar en Supabase.
+// que junta este archivo con lo que usa de src/lib en un solo archivo para pegar en Supabase.
 //
 // Qué hace:
 //  - { accion: 'clave' }   → devuelve la clave pública para suscribir el celular (la crea la primera vez).
 //  - { accion: 'probar' }  → manda una notificación de prueba a los dispositivos del usuario que llama.
-//  - { accion: 'revisar' } → (lo llama pg_cron cada 5 min) calcula y manda los avisos de todos los usuarios.
+//  - { accion: 'revisar' } → (lo llama pg_cron cada 5 min) registra los correos nuevos de Bancolombia y manda los avisos de todos los usuarios.
 // Necesita "Verify JWT" apagado, porque el cron la llama solo con la clave publicable.
 // No necesita secretos nuevos: usa la clave de servicio que Supabase ya le da a cada función.
 import webpush from 'npm:web-push@3.6.7';
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { avisosBanco } from '../src/lib/banco';
+import { procesarCorreos } from '../src/lib/bancoProceso';
 import { AJUSTES_BASE, ahoraColombia, avisosPendientes, masDias, type Ajustes, type Aviso } from '../src/lib/notificaciones';
 
 const cors = {
@@ -67,6 +69,13 @@ async function revisar(db: SupabaseClient) {
   const desdeReg = masDias(ahora.fecha, -6);
   let enviados = 0;
 
+  // Primero los correos del banco, tengan o no notificaciones activas. Si algo falla, los demás avisos siguen.
+  const delBanco = new Map<string, Awaited<ReturnType<typeof procesarCorreos>>>();
+  const conCorreo = await filas<{ user_id: string }>(db.from('tiempo_banco_correos').select('user_id').eq('estado', 'nuevo'));
+  for (const uid of new Set(conCorreo.map((c) => c.user_id))) {
+    try { delBanco.set(uid, await procesarCorreos(db, uid)); } catch (e) { console.error('banco', e); }
+  }
+
   for (const [uid, susUsuario] of porUsuario) {
     const de = (t: string) => db.from(`tiempo_${t}`).select('*').eq('user_id', uid);
     const [aj, bloques, tareas, habitos, regs, recordatorios, presupuestos, categorias, movs, fijos, pagosFijos] = await Promise.all([
@@ -81,6 +90,8 @@ async function revisar(db: SupabaseClient) {
     const ajustes: Ajustes = { ...AJUSTES_BASE, ...((aj.data?.ajustes as Partial<Ajustes>) ?? {}) };
     // deno-lint-ignore no-explicit-any
     const avisos = avisosPendientes({ bloques, tareas, habitos, regs, recordatorios, presupuestos, categorias, movs, fijos, pagosFijos } as any, ajustes, ahora);
+    // deno-lint-ignore no-explicit-any
+    if (ajustes.banco) avisos.push(...avisosBanco(delBanco.get(uid) ?? [], categorias as any));
     if (!avisos.length) continue;
     // Marca como enviados; solo salen los que no estaban (así nunca se repite uno).
     const { data: nuevos } = await db.from('tiempo_push_enviados')
