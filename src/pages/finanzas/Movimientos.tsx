@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowDownCircle, ArrowLeftRight, ArrowUpCircle, Plus, Trash2 } from 'lucide-react';
 import { Cargando, Encabezado, Vacio } from '../../components/ui';
+import { AvisoBanco } from '../../components/AvisoBanco';
 import { FormMovimiento } from '../../components/formularios';
 import { borrar, conAviso, useTabla } from '../../lib/datos';
 import { fechaCorta } from '../../lib/fechas';
@@ -27,6 +28,7 @@ export default function Movimientos() {
     <>
       <Encabezado icono={ArrowLeftRight} titulo="Movimientos" sub="Registra tus ingresos y gastos."
         accion={<button onClick={() => { setEditar(null); setForm(true); }} className="btn-primario"><Plus className="h-4 w-4" />Nuevo</button>} />
+      <AvisoBanco className="mb-4" />
       <div className="mb-4 flex flex-wrap gap-2">
         <select className="input !w-auto !rounded-full" value={tipo} onChange={(e) => setTipo(e.target.value)}>
           <option value="">Todos</option><option value="gasto">Gastos</option><option value="ingreso">Ingresos</option>

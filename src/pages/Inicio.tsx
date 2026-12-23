@@ -17,6 +17,7 @@ import { AlertasPresupuesto } from '../components/AlertasPresupuesto';
 import { proyeccionMes } from '../lib/presupuesto';
 import { ahoraYSiguiente, enTiempo, lineaDelDia, proximosFijos } from '../lib/inicio';
 import { useSesion } from '../lib/sesion';
+import { AvisoBanco } from '../components/AvisoBanco';
 import { BannerNotificaciones } from '../components/Notificaciones';
 import type {
   Bloque, Categoria, Cuenta, GastoFijo, Habito, Movimiento, PagoFijo, Presupuesto, Recordatorio, RegistroHabito, Tarea, TipoMov,
@@ -151,6 +152,7 @@ export default function Inicio() {
       </div>
 
       <BannerNotificaciones />
+      <AvisoBanco />
 
       {/* Hoy: puntaje + ahora / siguiente */}
       <section className="relative overflow-hidden rounded-[26px] border border-acento-400/30 bg-gradient-to-br from-acento-400/15 via-tarjeta to-cielo/10 p-5 animate-entrar">

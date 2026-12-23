@@ -1,9 +1,10 @@
-// Tareas que la app hace sola al abrirse: registrar los gastos fijos automáticos del mes.
+// Tareas que la app hace sola al abrirse: registrar los gastos fijos del mes y los correos nuevos del banco.
 import { useEffect } from 'react';
 import { supabase } from './supabase';
 import { avisarCambio, useTabla } from './datos';
 import { fijosPorRegistrar } from './finanzas';
-import type { Cuenta, GastoFijo, PagoFijo } from './tipos';
+import { procesarCorreos } from './bancoProceso';
+import type { CorreoBanco, Cuenta, GastoFijo, PagoFijo } from './tipos';
 import { iso, inicioMes } from './fechas';
 
 const enCurso = new Set<string>();
@@ -34,4 +35,26 @@ export function useFijosAutomaticos() {
       avisarCambio('movimientos');
     })();
   }, [c1, c2, c3, fijos, pagos, cuentas]);
+}
+
+let bancoEnCurso = false;
+
+/** Registra los correos del banco que llegaron y revisa de nuevo cada vez que se vuelve a la app. */
+export function useBancoAutomatico(uid?: string) {
+  const { filas, recargar } = useTabla<CorreoBanco>('banco_correos', { filtro: (q) => q.eq('estado', 'nuevo') });
+
+  useEffect(() => {
+    const alVolver = () => { if (document.visibilityState === 'visible') recargar(); };
+    document.addEventListener('visibilitychange', alVolver);
+    return () => document.removeEventListener('visibilitychange', alVolver);
+  }, [recargar]);
+
+  useEffect(() => {
+    if (!uid || !filas.length || bancoEnCurso) return;
+    bancoEnCurso = true;
+    procesarCorreos(supabase, uid)
+      .then((hechos) => { if (hechos.length) ['movimientos', 'transferencias', 'banco_correos'].forEach(avisarCambio); })
+      .catch((e) => console.error('banco', e))
+      .finally(() => { bancoEnCurso = false; });
+  }, [uid, filas]);
 }

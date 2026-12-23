@@ -5,6 +5,8 @@ export interface Categoria { id: string; nombre: string; tipo: TipoMov; color: s
 export interface Movimiento {
   id: string; fecha: string; descripcion: string; tipo: TipoMov; monto: number;
   categoria_id: string | null; cuenta_id: string | null; gasto_fijo_id: string | null; creado: string;
+  /** Cuándo se cambió la categoría por última vez (lo pone la base de datos). */
+  categoria_en?: string | null;
 }
 export interface Presupuesto { id: string; mes: string; categoria_id: string; monto: number }
 export interface GastoFijo {
@@ -17,6 +19,13 @@ export interface Meta {
   categoria_id?: string | null; creado?: string;
 }
 export interface Transferencia { id: string; fecha: string; monto: number; origen_id: string; destino_id: string; descripcion: string; creado: string }
+/** Correo de Bancolombia que mandó el script de Gmail. */
+export interface CorreoBanco {
+  id: string; user_id?: string; gmail_id: string; recibido: string; texto: string;
+  estado: 'nuevo' | 'por_confirmar' | 'listo' | 'ignorado';
+  movimiento_id: string | null; transferencia_id: string | null; creado: string;
+}
+export interface ConexionBanco { id: string; ultima_revision: string | null; creado: string }
 
 export type TipoBloque = 'clase' | 'evento' | 'entreno' | 'tarea' | 'recordatorio' | 'personal';
 export interface Bloque {

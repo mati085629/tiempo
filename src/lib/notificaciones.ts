@@ -15,6 +15,7 @@ export interface Ajustes {
   fijos: boolean;
   registrar_gastos: boolean; registrar_hora: string;
   semanal: boolean;
+  banco: boolean;
 }
 
 export const AJUSTES_BASE: Ajustes = {
@@ -23,7 +24,7 @@ export const AJUSTES_BASE: Ajustes = {
   habitos: true, habitos_hora: '20:00',
   presupuesto: true, fijos: true,
   registrar_gastos: true, registrar_hora: '21:30',
-  semanal: true,
+  semanal: true, banco: true,
 };
 
 export const TEXTOS_AJUSTES: { k: keyof Ajustes; t: string; d: string; hora?: keyof Ajustes }[] = [
@@ -33,6 +34,7 @@ export const TEXTOS_AJUSTES: { k: keyof Ajustes; t: string; d: string; hora?: ke
   { k: 'tareas', t: 'Tareas', d: '30 min antes de las que tienen hora y un repaso a las 6 p. m.' },
   { k: 'habitos', t: 'Hábitos pendientes', d: 'Cuáles te faltan, o una felicitación si cumpliste todos', hora: 'habitos_hora' },
   { k: 'presupuesto', t: 'Presupuesto', d: 'Al llegar al 80 % y al pasar el 100 % de una categoría' },
+  { k: 'banco', t: 'Movimientos de Bancolombia', d: 'Cuando entra un gasto o ingreso desde tu correo' },
   { k: 'fijos', t: 'Gastos fijos', d: 'El día antes de cada pago, a las 7 p. m.' },
   { k: 'registrar_gastos', t: 'Registrar gastos', d: 'Si no anotaste ningún movimiento en el día', hora: 'registrar_hora' },
   { k: 'semanal', t: 'Resumen de la semana', d: 'Los domingos a las 7 p. m.' },

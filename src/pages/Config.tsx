@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, CreditCard, Download, LogOut, Settings, Tags, User } from 'lucide-react';
+import { ChevronRight, CreditCard, Download, Landmark, LogOut, Settings, Tags, User } from 'lucide-react';
 import { Campo, Encabezado, Tarjeta } from '../components/ui';
 import { Notificaciones } from '../components/Notificaciones';
 import { useSesion } from '../lib/sesion';
 import { supabase } from '../lib/supabase';
 
-const TABLAS = ['cuentas', 'categorias', 'movimientos', 'presupuestos', 'gastos_fijos', 'metas', 'bloques', 'tareas', 'habitos', 'habitos_registros', 'recordatorios', 'notas', 'mercado'];
+const TABLAS = ['cuentas', 'categorias', 'movimientos', 'transferencias', 'banco_correos', 'presupuestos', 'gastos_fijos', 'metas', 'bloques', 'tareas', 'habitos', 'habitos_registros', 'recordatorios', 'notas', 'mercado'];
 
 export default function Config() {
   const { sesion, salir } = useSesion();
@@ -39,7 +39,7 @@ export default function Config() {
         </Tarjeta>
         <Notificaciones />
         <div className="card divide-y divide-borde">
-          {[{ a: '/finanzas/categorias', t: 'Categorías', i: Tags }, { a: '/finanzas/cuentas', t: 'Cuentas', i: CreditCard }].map(({ a, t, i: I }) => (
+          {[{ a: '/finanzas/banco', t: 'Conectar Bancolombia', i: Landmark }, { a: '/finanzas/categorias', t: 'Categorías', i: Tags }, { a: '/finanzas/cuentas', t: 'Cuentas', i: CreditCard }].map(({ a, t, i: I }) => (
             <Link key={a} to={a} className="flex items-center gap-3 px-5 py-4"><I className="h-5 w-5 text-acento-400" /><span className="flex-1">{t}</span><ChevronRight className="h-5 w-5 text-suave" /></Link>
           ))}
           <button onClick={exportar} className="flex w-full items-center gap-3 px-5 py-4 text-left"><Download className="h-5 w-5 text-acento-400" /><span className="flex-1">Descargar copia de mis datos</span></button>
